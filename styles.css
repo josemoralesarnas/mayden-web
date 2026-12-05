@@ -1602,3 +1602,6 @@ body.player-modal-open{overflow:hidden!important}
 @media(max-width:760px){.site-view:not(.hero){padding:100px 20px 72px}.site-view:not(.hero) .section-title{margin-bottom:34px}.video-grid{grid-template-columns:1fr}.production-playlist{grid-template-columns:1fr;gap:22px}.production-playlist iframe{height:200px}.identity-layout{grid-template-columns:1fr;gap:26px}.identity-portrait{max-width:520px;width:100%;margin:auto}.identity-copy h3,.origin-heading h3{font-size:clamp(32px,8vw,46px)}.identity-origin{grid-template-columns:1fr;gap:18px;padding-top:30px;margin-top:50px}.identity-quote{margin-top:40px}.contact-body{grid-template-columns:1fr;gap:12px}.contact-body>p,.email-row,.contact-form{grid-column:1}.contact-form{padding:20px}.footer{gap:22px}}
 @media(max-width:460px){.site-view:not(.hero) .section-title h2{font-size:clamp(29px,9vw,42px)}.production-playlist{padding:18px}.production-playlist iframe{height:200px}}
 @media(prefers-reduced-motion:reduce){.site-view:not(.hero):before,.site-view.is-active:not(.hero) .section-title,.video-card,.production-playlist{animation:none;transition:none}}
+
+/* Deja aire bajo la fila de discos en la portada de escritorio */
+@media(min-width:761px){.hero.site-view .project-disc-stage{top:50%}}
