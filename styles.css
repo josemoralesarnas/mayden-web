@@ -47,6 +47,8 @@
 .project-browse span{color:var(--yellow);font-size:17px;transition:transform .2s}
 .project-browse:hover span{transform:translate(3px,3px)}
 .project-title-line{display:flex;align-items:center;gap:14px;max-width:100%}
+.project-info-title-line{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px}
+.project-info-title-line h2{width:auto;flex:0 1 auto;margin:0}
 .project-playing-indicator{display:inline-flex;flex:none;align-items:flex-end;justify-content:center;gap:3px;width:25px;height:24px;padding-bottom:2px;color:var(--yellow)}
 .project-playing-indicator[hidden]{display:none}
 .project-playing-indicator i{display:block;width:4px;height:8px;border-radius:3px;background:currentColor;animation:project-equalizer .72s ease-in-out infinite alternate}
@@ -1524,6 +1526,7 @@ body.player-modal-open{overflow:hidden!important}
 .hero.project-details-open .project-side--right,.hero.project-details-open .project-side--right:hover{translate:95% 0!important;opacity:.76!important}
 .hero.project-details-open .project-info-panel{top:50%!important;left:54%!important;right:5%!important;bottom:auto!important;width:min(39vw,590px)!important;padding:clamp(22px,3vw,42px)!important;border:1px solid #ffffff24!important;border-radius:22px;background:linear-gradient(145deg,#111720ed,#090b10f5);box-shadow:0 28px 80px #0008,inset 0 1px 0 #ffffff12;transform:translateY(-50%)!important;text-align:left}
 .hero.project-details-open .project-info-panel h2{margin-bottom:12px;font-size:clamp(30px,4vw,58px);line-height:.96;letter-spacing:-.055em}
+.hero.project-details-open .project-info-title-line h2{width:auto;margin:0;flex:0 1 auto}
 .hero.project-details-open .project-info-panel p{font-size:12px}
 .hero.project-details-open .project-platform-links{max-height:220px;margin-top:26px;opacity:1;transform:translateY(0);transition-delay:.18s}
 .hero.project-details-open .project-details-close{position:absolute;top:15px;right:15px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff2a;border-radius:50%;background:#ffffff08;color:#e9edf2;font-size:22px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}

@@ -70,7 +70,7 @@ setRoute(location.hash.slice(1) || 'inicio', { push: false, instant: true });
 // Portada: carrusel principal de todos los lanzamientos.
 const projectTitle = document.querySelector('[data-project-title]');
 const projectCover = document.querySelector('[data-project-cover]');
-const projectPlayingIndicator = document.querySelector('[data-project-playing]');
+const projectPlayingIndicators = [...document.querySelectorAll('[data-project-playing]')];
 const projectListen = document.querySelector('[data-project-listen]');
 const projectLink = document.querySelector('[data-project-link]');
 const projectHero = document.querySelector('#inicio');
@@ -92,17 +92,17 @@ projectAudio.volume = 0.3;
 const stopProjectPreview = () => {
   projectAudio.pause();
   projectLink?.classList.remove('is-audio-playing');
-  if (projectPlayingIndicator) projectPlayingIndicator.hidden = true;
+  projectPlayingIndicators.forEach((indicator) => { indicator.hidden = true; });
   projectAudio.removeAttribute('src');
   projectAudio.load();
 };
 projectAudio.addEventListener('play', () => {
   projectLink?.classList.add('is-audio-playing');
-  if (projectPlayingIndicator) projectPlayingIndicator.hidden = false;
+  projectPlayingIndicators.forEach((indicator) => { indicator.hidden = false; });
 });
 projectAudio.addEventListener('pause', () => {
   projectLink?.classList.remove('is-audio-playing');
-  if (projectPlayingIndicator) projectPlayingIndicator.hidden = true;
+  projectPlayingIndicators.forEach((indicator) => { indicator.hidden = true; });
 });
 const playProjectPreview = (project) => {
   const previewFile = projectPreviewFiles.get(project.previewKey);
