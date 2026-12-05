@@ -74,6 +74,13 @@ const projectPlayingIndicators = [...document.querySelectorAll('[data-project-pl
 const projectListen = document.querySelector('[data-project-listen]');
 const projectLink = document.querySelector('[data-project-link]');
 const projectHero = document.querySelector('#inicio');
+const projectDiscTraces = [...document.querySelectorAll('.project-disc-traces path')];
+const randomizeProjectDiscTraces = () => projectDiscTraces.forEach((path) => {
+  const duration = 7 + Math.random() * 13;
+  path.style.setProperty('--trace-duration', `${duration.toFixed(2)}s`);
+  path.style.setProperty('--trace-delay', `${(-Math.random() * duration).toFixed(2)}s`);
+  path.style.setProperty('--trace-offset', `${Math.round(Math.random() * 150)}`);
+});
 const infoTitle = document.querySelector('[data-info-title]');
 const infoTitleLine = infoTitle?.closest('.project-info-title-line');
 const titleMeasureContext = document.createElement('canvas').getContext('2d');
@@ -178,6 +185,7 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   stopProjectPreview();
   activeProject = (index + projectEntries.length) % projectEntries.length;
   const project = projectEntries[activeProject];
+  randomizeProjectDiscTraces();
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
   projectTitle.textContent = project.title;

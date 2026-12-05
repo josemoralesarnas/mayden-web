@@ -64,6 +64,12 @@
 .project-disc-link.is-audio-settling .project-disc-rotor{animation:project-audio-settle 2.5s cubic-bezier(.16,.68,.22,1) both}
 @keyframes project-audio-spin{to{transform:rotate(360deg)}}
 @keyframes project-audio-settle{from{transform:rotate(var(--settle-angle,0deg))}to{transform:rotate(0deg)}}
+.project-disc-traces{position:absolute;z-index:3;inset:-9%;width:118%;height:118%;overflow:visible;pointer-events:none;opacity:.46;transition:opacity .4s ease}
+.project-disc-link:hover .project-disc-traces,.project-disc-link:focus-visible .project-disc-traces{opacity:.9}
+.project-disc-traces path{fill:none;stroke:url(#disc-trace-chrome);stroke-width:.7;stroke-linecap:round;stroke-dasharray:var(--trace-pattern,12 8 2 13 22 9 3 18);stroke-dashoffset:var(--trace-offset,0);animation:disc-trace-flow var(--trace-duration,13s) linear var(--trace-delay,0s) infinite;vector-effect:non-scaling-stroke}
+.project-disc-traces .disc-trace--two{stroke-width:.52;opacity:.68;stroke-dasharray:5 17 24 11 2 19 8 13}
+.project-disc-traces .disc-trace--three{stroke-width:.42;opacity:.5;stroke-dasharray:3 10 18 24 2 13 9 20}
+@keyframes disc-trace-flow{to{stroke-dashoffset:calc(var(--trace-offset,0) - 190)}}
 .project-disc-rim{position:absolute;inset:4px;border:1px solid #ffffff85;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 20px #fff2}
 .project-disc-hole{position:absolute;left:50%;top:50%;width:7.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #dfe5ec;background:radial-gradient(circle,#071225 0 28%,#aeb7c2 30% 42%,#596576 45% 58%,#e9edf2 62% 70%,#6d7888 75%);box-shadow:0 2px 9px #000b,0 0 0 2px #07122575}
 .project-disc-stage:after{content:'';position:absolute;z-index:-1;inset:4%;border:1px solid #ffffff25;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 5%,#ffffff09 5.2% 5.35%,transparent 5.6% 10%);transform:rotate(-18deg);animation:disc-shimmer 20s linear infinite}
@@ -1473,7 +1479,7 @@ body.player-modal-open{overflow:hidden!important}
 .project-disc-link.is-changing{animation-duration:.92s;animation-timing-function:cubic-bezier(.22,.72,.16,1);animation-fill-mode:both}
 @keyframes whole-disc-from-right{0%{transform:perspective(1600px) translate(230px,14px) scale(.84) rotateZ(8deg) rotateY(-28deg) rotateX(5deg)}62%{transform:perspective(1600px) translate(-12px,-3px) scale(1.025) rotateZ(-1deg) rotateY(-12deg) rotateX(5deg)}100%{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) scale(1) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))}}
 @keyframes whole-disc-from-left{0%{transform:perspective(1600px) translate(-230px,14px) scale(.84) rotateZ(-8deg) rotateY(-2deg) rotateX(5deg)}62%{transform:perspective(1600px) translate(12px,-3px) scale(1.025) rotateZ(-7deg) rotateY(-18deg) rotateX(5deg)}100%{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) scale(1) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))}}
-@media(prefers-reduced-motion:reduce){.project-disc-link.is-changing{animation-duration:.01ms}.project-disc-link.is-audio-playing .project-disc-rotor,.project-playing-indicator i{animation-duration:.01ms}}
+@media(prefers-reduced-motion:reduce){.project-disc-link.is-changing{animation-duration:.01ms}.project-disc-link.is-audio-playing .project-disc-rotor,.project-playing-indicator i,.project-disc-traces path{animation-duration:.01ms}}
 .project-side--left,.project-side--left:hover{transform:perspective(1600px) translateX(-2%) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))!important}
 .project-side--right,.project-side--right:hover{transform:perspective(1600px) translateX(2%) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))!important}
 .project-side.is-exiting,.project-side.is-entering{pointer-events:none;will-change:translate,opacity,filter}
