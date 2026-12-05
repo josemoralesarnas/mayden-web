@@ -130,6 +130,7 @@ if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredI
 let activeProject = 0;
 const renderProject = (index, movement = 1, animateSides = true) => {
   if (!projectEntries.length || !projectTitle || !projectCover) return;
+  const detailsWereOpen = projectHero?.classList.contains('project-details-open');
   stopProjectPreview();
   activeProject = (index + projectEntries.length) % projectEntries.length;
   const project = projectEntries[activeProject];
@@ -191,6 +192,7 @@ const renderProject = (index, movement = 1, animateSides = true) => {
     void projectLink.offsetWidth;
     projectLink.classList.add('is-changing');
   }
+  if (detailsWereOpen) playProjectPreview(project);
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
 document.querySelectorAll('[data-project-side]').forEach((button) => button.addEventListener('click', () => { const direction = button.dataset.projectSide === 'next' ? 1 : -1; renderProject(activeProject + direction, direction); }));
