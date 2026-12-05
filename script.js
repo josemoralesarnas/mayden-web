@@ -241,6 +241,8 @@ const preloadAllProjectArt = async () => {
   if (preloadCounter) preloadCounter.textContent = '00';
   const loadImage = (src) => new Promise((resolve) => {
     const image = new Image();
+    image.decoding = 'async';
+    image.fetchPriority = 'low';
     let finished = false;
     const finish = async () => {
       if (finished) return;
@@ -258,7 +260,9 @@ const preloadAllProjectArt = async () => {
     image.src = src;
     if (image.complete) finish();
   });
-  await Promise.all(images.map(loadImage));
+  for (let offset = 0; offset < images.length; offset += 3) {
+    await Promise.all(images.slice(offset, offset + 3).map(loadImage));
+  }
   document.querySelector('#inicio')?.classList.remove('is-preloading');
   if (projectPreloader) {
     projectPreloader.classList.add('is-done');
@@ -297,22 +301,34 @@ const projectStage = document.querySelector('.project-disc-stage');
 const interactiveDisc = document.querySelector('.project-disc-link');
 const trackDiscPointer = (disc, { translate = false } = {}) => {
   let pointerBounds = null;
+  let pendingPointer = null;
+  let pointerFrame = 0;
   disc.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') pointerBounds = disc.getBoundingClientRect();
   });
   disc.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
-    pointerBounds ||= disc.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (event.clientX - pointerBounds.left) / pointerBounds.width));
-    const y = Math.max(0, Math.min(1, (event.clientY - pointerBounds.top) / pointerBounds.height));
-    disc.style.setProperty('--tilt-x', `${((.5 - y) * 9).toFixed(2)}deg`);
-    disc.style.setProperty('--tilt-y', `${((x - .5) * 13).toFixed(2)}deg`);
-    if (translate) {
-      disc.style.setProperty('--hover-x', `${((x - .5) * 14).toFixed(1)}px`);
-      disc.style.setProperty('--hover-y', `${((y - .5) * -10).toFixed(1)}px`);
-    }
+    pendingPointer = event;
+    if (pointerFrame) return;
+    pointerFrame = window.requestAnimationFrame(() => {
+      pointerFrame = 0;
+      if (!pendingPointer) return;
+      pointerBounds ||= disc.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (pendingPointer.clientX - pointerBounds.left) / pointerBounds.width));
+      const y = Math.max(0, Math.min(1, (pendingPointer.clientY - pointerBounds.top) / pointerBounds.height));
+      disc.style.setProperty('--tilt-x', `${((.5 - y) * 9).toFixed(2)}deg`);
+      disc.style.setProperty('--tilt-y', `${((x - .5) * 13).toFixed(2)}deg`);
+      if (translate) {
+        disc.style.setProperty('--hover-x', `${((x - .5) * 14).toFixed(1)}px`);
+        disc.style.setProperty('--hover-y', `${((y - .5) * -10).toFixed(1)}px`);
+      }
+      pendingPointer = null;
+    });
   });
   disc.addEventListener('pointerleave', () => {
+    if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
+    pendingPointer = null;
     pointerBounds = null;
     disc.style.setProperty('--tilt-x', '0deg');
     disc.style.setProperty('--tilt-y', '0deg');
