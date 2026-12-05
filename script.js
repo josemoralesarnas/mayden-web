@@ -135,7 +135,7 @@ projectAudio.addEventListener('ended', () => {
     projectLink?.classList.remove('is-audio-settling');
     rotor.style.removeProperty('--settle-angle');
     projectSettleTimer = 0;
-  }, 1250);
+  }, 2550);
 });
 const playProjectPreview = (project) => {
   const previewFile = projectPreviewFiles.get(project.previewKey);
