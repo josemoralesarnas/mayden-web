@@ -1605,3 +1605,8 @@ body.player-modal-open{overflow:hidden!important}
 
 /* Deja aire bajo la fila de discos en la portada de escritorio */
 @media(min-width:761px){.hero.site-view .project-disc-stage{top:50%}}
+
+/* El reproductor de Spotify pasa a ser el foco de Producción */
+.production-playlist{grid-template-columns:minmax(190px,.48fr) minmax(0,1.52fr);gap:clamp(22px,3vw,44px)}
+.production-playlist iframe{height:352px}
+@media(max-width:760px){.production-playlist{grid-template-columns:1fr;gap:18px}.production-playlist iframe{height:352px}}
