@@ -73,6 +73,36 @@ const projectCover = document.querySelector('[data-project-cover]');
 const projectListen = document.querySelector('[data-project-listen]');
 const projectLink = document.querySelector('[data-project-link]');
 const projectHero = document.querySelector('#inicio');
+const projectPreviewFiles = new Map([
+  ['plegaria', 'plegaria.mp3'],
+  ['no-te-voy-a-olvidar', 'no te voy a olvidar.mp3'],
+  ['bestof2000-mp3', 'bestof2000.mp3'],
+  ['bestof2000-mp3-sped-up', 'bestof2000-spedup.mp3'],
+  ['daito', 'daito.mp3'],
+  ['kamikaze', 'kamikaze.mp3'],
+  ['lilith', 'lilith.mp3'],
+  ['piro', 'piro.mp3'],
+  ['f-kin-friendzone', 'fkin friendzone.mp3'],
+  ['yokai', 'yokai.mp3']
+]);
+const projectAudio = new Audio();
+projectAudio.preload = 'none';
+const stopProjectPreview = () => {
+  projectAudio.pause();
+  projectAudio.removeAttribute('src');
+  projectAudio.load();
+};
+const playProjectPreview = (project) => {
+  const previewFile = projectPreviewFiles.get(project.previewKey);
+  if (!previewFile) return;
+  stopProjectPreview();
+  projectAudio.src = `assets/previews/${encodeURIComponent(previewFile)}`;
+  projectAudio.play().catch(() => {});
+};
+const previewKeyForTitle = (title) => title.toLocaleLowerCase('es')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
 const projectEntries = [
   ...[...document.querySelectorAll('#single-carousel .single')].map((card) => ({
     title: card.querySelector('.single-title')?.textContent.trim() || '',
@@ -80,7 +110,8 @@ const projectEntries = [
     href: card.querySelector('.single-art-link')?.getAttribute('href') || '#',
     note: card.querySelector('.single-note')?.textContent.trim() || '',
     year: Number(card.querySelector('.single-note')?.textContent.match(/20\d{2}/)?.[0] || 0),
-    kind: 'SINGLE'
+    kind: 'SINGLE',
+    previewKey: previewKeyForTitle(card.querySelector('.single-title')?.textContent.trim() || '')
   })),
   ...[...document.querySelectorAll('#album-carousel .album-tile')].map((card) => ({
     title: card.querySelector('h3')?.textContent.trim() || '',
@@ -88,7 +119,8 @@ const projectEntries = [
     href: card.querySelector('.album-tile-hitarea')?.getAttribute('href') || '#',
     note: card.querySelector('.album-tile-info span')?.textContent.trim() || '',
     year: Number(card.querySelector('.album-tile-info span')?.textContent.match(/20\d{2}/)?.[0] || 0),
-    kind: 'ÁLBUM'
+    kind: 'ÁLBUM',
+    previewKey: previewKeyForTitle(card.querySelector('h3')?.textContent.trim() || '')
   }))
 ].filter((entry) => entry.title && entry.image && entry.href !== '#')
  .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, 'es'));
@@ -97,6 +129,7 @@ if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredI
 let activeProject = 0;
 const renderProject = (index, movement = 1, animateSides = true) => {
   if (!projectEntries.length || !projectTitle || !projectCover) return;
+  stopProjectPreview();
   activeProject = (index + projectEntries.length) % projectEntries.length;
   const project = projectEntries[activeProject];
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
@@ -217,11 +250,18 @@ const setProjectDetailsOpen = (open) => {
 projectLink?.setAttribute('aria-controls', 'project-details-panel');
 projectLink?.addEventListener('click', (event) => {
   event.preventDefault();
+  playProjectPreview(projectEntries[activeProject]);
   setProjectDetailsOpen(true);
 });
-document.querySelector('[data-project-details-close]')?.addEventListener('click', () => setProjectDetailsOpen(false));
+document.querySelector('[data-project-details-close]')?.addEventListener('click', () => {
+  setProjectDetailsOpen(false);
+  stopProjectPreview();
+});
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setProjectDetailsOpen(false);
+  if (event.key === 'Escape') {
+    setProjectDetailsOpen(false);
+    stopProjectPreview();
+  }
 });
 
 const projectStage = document.querySelector('.project-disc-stage');
