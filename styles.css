@@ -46,10 +46,20 @@
 .project-browse{display:inline-flex;align-items:center;gap:15px;margin-top:33px;color:#fff;font-size:9px;font-weight:800;letter-spacing:.15em}
 .project-browse span{color:var(--yellow);font-size:17px;transition:transform .2s}
 .project-browse:hover span{transform:translate(3px,3px)}
+.project-title-line{display:flex;align-items:center;gap:14px;max-width:100%}
+.project-playing-indicator{flex:none;align-items:flex-end;justify-content:center;gap:3px;width:25px;height:24px;padding-bottom:2px;color:var(--yellow)}
+.project-playing-indicator[hidden]{display:none}
+.project-playing-indicator i{display:block;width:4px;height:8px;border-radius:3px;background:currentColor;animation:project-equalizer .72s ease-in-out infinite alternate}
+.project-playing-indicator i:nth-child(2){height:18px;animation-delay:.24s}
+.project-playing-indicator i:nth-child(3){height:12px;animation-delay:.46s}
+@keyframes project-equalizer{to{height:4px;opacity:.55}}
 .project-disc-stage{position:relative;aspect-ratio:1/1;width:min(55vw,680px);justify-self:end;display:grid;place-items:center;isolation:isolate}
 .project-disc-link{position:relative;z-index:2;display:block;width:79%;aspect-ratio:1;border-radius:50%;padding:10px;background:linear-gradient(145deg,#fff 0%,#778497 12%,#eaf0f6 20%,#657287 36%,#f8fafc 49%,#526176 65%,#dfe5ec 82%,#7d8999);box-shadow:0 26px 70px #000b,inset 0 0 0 2px #ffffffbb;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .3s}
 .project-disc-link:hover{transform:scale(1.025) rotate(2deg);filter:brightness(1.08)}
 .project-disc-art{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:1px solid #fff9;box-shadow:inset 0 0 0 1px #0007}
+.project-disc-rotor{position:relative;display:block;width:100%;height:100%;border-radius:50%}
+.project-disc-link.is-audio-playing .project-disc-rotor{animation:project-audio-spin 12s linear infinite}
+@keyframes project-audio-spin{to{transform:rotate(360deg)}}
 .project-disc-rim{position:absolute;inset:4px;border:1px solid #ffffff85;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 20px #fff2}
 .project-disc-hole{position:absolute;left:50%;top:50%;width:7.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #dfe5ec;background:radial-gradient(circle,#071225 0 28%,#aeb7c2 30% 42%,#596576 45% 58%,#e9edf2 62% 70%,#6d7888 75%);box-shadow:0 2px 9px #000b,0 0 0 2px #07122575}
 .project-disc-stage:after{content:'';position:absolute;z-index:-1;inset:4%;border:1px solid #ffffff25;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 5%,#ffffff09 5.2% 5.35%,transparent 5.6% 10%);transform:rotate(-18deg);animation:disc-shimmer 20s linear infinite}
@@ -68,7 +78,7 @@
 .project-art-arrive{animation:project-art-arrive .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes project-art-arrive{from{opacity:.5;transform:scale(.92) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .scroll-cue{display:none}
-@media(max-width:760px){.hero.site-view{min-height:0;padding:40px 22px 70px}.project-hero-shell{grid-template-columns:1fr;gap:24px}.project-hero-copy{text-align:center}.project-kicker{margin-bottom:15px}.project-hero-copy h1{font-size:clamp(48px,13vw,82px)}.project-meta{margin:16px 0 20px}.play-hero{margin:0 auto}.project-browse{margin-top:20px}.project-disc-stage{width:min(84vw,520px);justify-self:center}.project-disc-link{width:77%;padding:7px}.project-disc-hole{border-width:3px}.project-side{width:25%}.project-position{right:7%;bottom:7%}.project-arrows{bottom:-2%}.project-arrows button{width:38px;height:38px}}
+@media(max-width:760px){.hero.site-view{min-height:0;padding:40px 22px 70px}.project-hero-shell{grid-template-columns:1fr;gap:24px}.project-hero-copy{text-align:center}.project-title-line{justify-content:center}.project-kicker{margin-bottom:15px}.project-hero-copy h1{font-size:clamp(48px,13vw,82px)}.project-meta{margin:16px 0 20px}.play-hero{margin:0 auto}.project-browse{margin-top:20px}.project-disc-stage{width:min(84vw,520px);justify-self:center}.project-disc-link{width:77%;padding:7px}.project-disc-hole{border-width:3px}.project-side{width:25%}.project-position{right:7%;bottom:7%}.project-arrows{bottom:-2%}.project-arrows button{width:38px;height:38px}}
 @media(max-width:420px){.project-hero-shell{gap:18px}.project-disc-stage{width:88vw}.project-kicker,.project-meta{font-size:9px}.project-disc-link{padding:5px}}
 @media(prefers-reduced-motion:reduce){.project-disc-stage:after{animation:none}.project-art-arrive{animation:none}}
 
@@ -1459,7 +1469,7 @@ body.player-modal-open{overflow:hidden!important}
 .project-disc-link.is-changing{animation-duration:.92s;animation-timing-function:cubic-bezier(.22,.72,.16,1);animation-fill-mode:both}
 @keyframes whole-disc-from-right{0%{transform:perspective(1600px) translate(230px,14px) scale(.84) rotateZ(8deg) rotateY(-28deg) rotateX(5deg)}62%{transform:perspective(1600px) translate(-12px,-3px) scale(1.025) rotateZ(-1deg) rotateY(-12deg) rotateX(5deg)}100%{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) scale(1) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))}}
 @keyframes whole-disc-from-left{0%{transform:perspective(1600px) translate(-230px,14px) scale(.84) rotateZ(-8deg) rotateY(-2deg) rotateX(5deg)}62%{transform:perspective(1600px) translate(12px,-3px) scale(1.025) rotateZ(-7deg) rotateY(-18deg) rotateX(5deg)}100%{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) scale(1) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))}}
-@media(prefers-reduced-motion:reduce){.project-disc-link.is-changing{animation-duration:.01ms}}
+@media(prefers-reduced-motion:reduce){.project-disc-link.is-changing{animation-duration:.01ms}.project-disc-link.is-audio-playing .project-disc-rotor,.project-playing-indicator i{animation-duration:.01ms}}
 .project-side--left,.project-side--left:hover{transform:perspective(1600px) translateX(-2%) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))!important}
 .project-side--right,.project-side--right:hover{transform:perspective(1600px) translateX(2%) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg)))!important}
 .project-side.is-exiting,.project-side.is-entering{pointer-events:none;will-change:translate,opacity,filter}
