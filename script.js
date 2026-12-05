@@ -341,6 +341,9 @@ const trackDiscPointer = (disc, { translate = false } = {}) => {
 if (interactiveDisc && projectStage) {
   let wheelLocked = false;
   let wheelTotal = 0;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchSwiping = false;
   projectStage.addEventListener('wheel', (event) => {
     if (document.querySelector('#inicio')?.hidden || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
     event.preventDefault();
@@ -352,6 +355,30 @@ if (interactiveDisc && projectStage) {
     renderProject(activeProject + direction, direction);
     window.setTimeout(() => { wheelLocked = false; }, 520);
   }, { passive: false });
+  projectStage.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchSwiping = false;
+  }, { passive: true });
+  projectStage.addEventListener('touchmove', (event) => {
+    if (event.touches.length !== 1) return;
+    const deltaX = event.touches[0].clientX - touchStartX;
+    const deltaY = event.touches[0].clientY - touchStartY;
+    if (Math.abs(deltaX) < 10 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    touchSwiping = true;
+    event.preventDefault();
+  }, { passive: false });
+  projectStage.addEventListener('touchend', (event) => {
+    if (!touchSwiping) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(deltaX) >= 48) {
+      const direction = deltaX < 0 ? 1 : -1;
+      renderProject(activeProject + direction, direction);
+    }
+    touchSwiping = false;
+  }, { passive: true });
+  projectStage.addEventListener('touchcancel', () => { touchSwiping = false; }, { passive: true });
 
   trackDiscPointer(interactiveDisc, { translate: true });
 }
@@ -402,6 +429,21 @@ if (mediaCarousels.length) {
   let dragCarousel = null;
   let wasDragged = false;
   let suppressClick = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartScroll = 0;
+  let touchCarousel = null;
+  let touchHorizontalDrag = false;
+  const finishTouchCarousel = () => {
+    if (!touchCarousel) return;
+    touchCarousel.classList.remove('is-dragging');
+    if (touchHorizontalDrag) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 300);
+    }
+    touchCarousel = null;
+    touchHorizontalDrag = false;
+  };
   mediaCarousels.forEach((carousel) => carousel.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch' || event.target.closest('button')) return;
     if (mediaPlayer?.classList.contains('is-expanded')) return;
@@ -412,6 +454,30 @@ if (mediaCarousels.length) {
     wasDragged = false;
     carousel.classList.add('is-dragging');
   }));
+  mediaCarousels.forEach((carousel) => {
+    carousel.addEventListener('touchstart', (event) => {
+      if (event.touches.length !== 1 || mediaPlayer?.classList.contains('is-expanded') || carousel.scrollWidth <= carousel.clientWidth || event.target.closest('button')) return;
+      touchCarousel = carousel;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      touchStartScroll = carousel.scrollLeft;
+      touchHorizontalDrag = false;
+    }, { passive: true });
+    carousel.addEventListener('touchmove', (event) => {
+      if (touchCarousel !== carousel || event.touches.length !== 1) return;
+      const deltaX = event.touches[0].clientX - touchStartX;
+      const deltaY = event.touches[0].clientY - touchStartY;
+      if (!touchHorizontalDrag && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        touchHorizontalDrag = true;
+        carousel.classList.add('is-dragging');
+      }
+      if (!touchHorizontalDrag) return;
+      event.preventDefault();
+      carousel.scrollLeft = touchStartScroll - deltaX;
+    }, { passive: false });
+    carousel.addEventListener('touchend', finishTouchCarousel, { passive: true });
+    carousel.addEventListener('touchcancel', finishTouchCarousel, { passive: true });
+  });
   window.addEventListener('pointermove', (event) => {
     if (activePointer !== event.pointerId || !dragCarousel) return;
     const delta = event.clientX - pointerStart;

@@ -1641,3 +1641,5 @@ body.player-modal-open{overflow:hidden!important}
   body .single-grid,body .media-carousel{cursor:grab!important}
   body .single-grid.is-dragging,body .media-carousel.is-dragging{cursor:grabbing!important}
 }
+.media-carousel,.project-disc-stage{touch-action:pan-y pinch-zoom}
+.media-carousel{-webkit-overflow-scrolling:touch}
