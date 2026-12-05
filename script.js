@@ -249,6 +249,14 @@ document.querySelectorAll('[data-project-side]').forEach((button) => button.addE
 window.addEventListener('keydown', (event) => {
   const home = document.querySelector('#inicio');
   if (!home || home.hidden || event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  if (event.key === 'Enter' && !event.repeat && !home.classList.contains('project-details-open')) {
+    const activeElement = document.activeElement;
+    if (!activeElement?.closest?.('a,button,input,textarea,select,[role="button"],[contenteditable="true"]')) {
+      event.preventDefault();
+      projectLink?.click();
+    }
+    return;
+  }
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
