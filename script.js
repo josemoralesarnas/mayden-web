@@ -87,6 +87,7 @@ const projectPreviewFiles = new Map([
 ]);
 const projectAudio = new Audio();
 projectAudio.preload = 'none';
+projectAudio.volume = 0.3;
 const stopProjectPreview = () => {
   projectAudio.pause();
   projectAudio.removeAttribute('src');
