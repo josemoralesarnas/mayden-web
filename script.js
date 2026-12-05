@@ -74,6 +74,19 @@ const projectPlayingIndicators = [...document.querySelectorAll('[data-project-pl
 const projectListen = document.querySelector('[data-project-listen]');
 const projectLink = document.querySelector('[data-project-link]');
 const projectHero = document.querySelector('#inicio');
+const infoTitle = document.querySelector('[data-info-title]');
+const infoTitleLine = infoTitle?.closest('.project-info-title-line');
+const titleMeasureContext = document.createElement('canvas').getContext('2d');
+const fitProjectInfoTitle = () => {
+  if (!infoTitle || !infoTitleLine || !titleMeasureContext) return;
+  const maxSize = Math.min(58, Math.max(32, window.innerWidth * 0.04));
+  const availableWidth = Math.max(80, infoTitleLine.clientWidth - 40);
+  const fontFamily = getComputedStyle(infoTitle).fontFamily;
+  titleMeasureContext.font = `900 ${maxSize}px ${fontFamily}`;
+  const textWidth = titleMeasureContext.measureText(infoTitle.textContent || '').width;
+  const fitSize = textWidth ? maxSize * Math.min(1, availableWidth / textWidth) : maxSize;
+  infoTitle.style.setProperty('--project-title-size', `${Math.max(16, fitSize).toFixed(1)}px`);
+};
 const projectPreviewFiles = new Map([
   ['plegaria', 'plegaria.mp3'],
   ['no-te-voy-a-olvidar', 'no te voy a olvidar.mp3'],
@@ -160,14 +173,12 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   if (meta) meta.textContent = project.note.replace(/^(SINGLE|ÁLBUM)\s*[·-]\s*/i, '');
   const infoPanel = document.querySelector('.project-info-panel');
   const infoKind = document.querySelector('[data-info-kind]');
-  const infoTitle = document.querySelector('[data-info-title]');
   const infoNote = document.querySelector('[data-info-note]');
   const noteDetail = project.note.replace(/^(SINGLE|ÁLBUM)\s*[·-]\s*/i, '').replace(/^20\d{2}$/, '').replace(/\s*[·-]\s*20\d{2}\s*$/, '').trim();
   if (infoKind) infoKind.textContent = `${project.kind} · ${project.year || 'MAYDEN'}`;
   if (infoTitle) {
     infoTitle.textContent = project.title;
-    const titleSize = Math.max(18, Math.min(42, 42 - Math.max(0, project.title.length - 8) * 1.9));
-    infoTitle.style.setProperty('--project-title-size', `${titleSize.toFixed(1)}px`);
+    fitProjectInfoTitle();
   }
   if (infoNote) infoNote.textContent = noteDetail || 'Un lanzamiento de MAYDEN.';
   if (infoPanel) {
@@ -260,6 +271,7 @@ preloadAllProjectArt();
 const setProjectDetailsOpen = (open) => {
   projectHero?.classList.toggle('project-details-open', open);
   projectLink?.setAttribute('aria-expanded', String(open));
+  if (open) window.requestAnimationFrame(fitProjectInfoTitle);
 };
 projectLink?.setAttribute('aria-controls', 'project-details-panel');
 projectLink?.addEventListener('click', (event) => {
@@ -276,6 +288,9 @@ window.addEventListener('keydown', (event) => {
     setProjectDetailsOpen(false);
     stopProjectPreview();
   }
+});
+window.addEventListener('resize', () => {
+  if (projectHero?.classList.contains('project-details-open')) fitProjectInfoTitle();
 });
 
 const projectStage = document.querySelector('.project-disc-stage');
