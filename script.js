@@ -102,20 +102,40 @@ const projectPreviewFiles = new Map([
 const projectAudio = new Audio();
 projectAudio.preload = 'none';
 projectAudio.volume = 0.3;
-const stopProjectPreview = () => {
-  projectAudio.pause();
-  projectLink?.classList.remove('is-audio-playing');
+let projectSettleTimer = 0;
+const clearProjectSpinState = () => {
+  window.clearTimeout(projectSettleTimer);
+  projectSettleTimer = 0;
+  projectLink?.classList.remove('is-audio-playing', 'is-audio-settling');
+  projectLink?.querySelector('.project-disc-rotor')?.style.removeProperty('--settle-angle');
   projectPlayingIndicators.forEach((indicator) => { indicator.hidden = true; });
+};
+const stopProjectPreview = () => {
+  clearProjectSpinState();
+  projectAudio.pause();
   projectAudio.removeAttribute('src');
   projectAudio.load();
 };
 projectAudio.addEventListener('play', () => {
+  clearProjectSpinState();
   projectLink?.classList.add('is-audio-playing');
   projectPlayingIndicators.forEach((indicator) => { indicator.hidden = false; });
 });
-projectAudio.addEventListener('pause', () => {
+projectAudio.addEventListener('ended', () => {
+  const rotor = projectLink?.querySelector('.project-disc-rotor');
+  if (!rotor) return;
+  const matrix = getComputedStyle(rotor).transform.match(/^matrix\(([^)]+)\)$/);
+  const values = matrix?.[1].split(',').map(Number);
+  const angle = values?.length >= 2 ? Math.atan2(values[1], values[0]) * (180 / Math.PI) : 0;
+  rotor.style.setProperty('--settle-angle', `${angle.toFixed(2)}deg`);
   projectLink?.classList.remove('is-audio-playing');
+  projectLink?.classList.add('is-audio-settling');
   projectPlayingIndicators.forEach((indicator) => { indicator.hidden = true; });
+  projectSettleTimer = window.setTimeout(() => {
+    projectLink?.classList.remove('is-audio-settling');
+    rotor.style.removeProperty('--settle-angle');
+    projectSettleTimer = 0;
+  }, 1250);
 });
 const playProjectPreview = (project) => {
   const previewFile = projectPreviewFiles.get(project.previewKey);
