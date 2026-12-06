@@ -623,3 +623,27 @@ if (playerShell && expandButton) {
     if (event.key === 'Escape' && playerShell.classList.contains('is-expanded') && !coverViewer?.open) setExpanded(false);
   });
 }
+
+// Videoclips: miniatura ligera hasta que se pulsa; solo entonces se carga YouTube.
+document.querySelectorAll('.yt-facade').forEach((facade) => {
+  const thumb = facade.querySelector('img');
+  // YouTube devuelve una imagen de 120px si no existe la versión maxres.
+  const fallback = () => {
+    if (thumb.naturalWidth && thumb.naturalWidth <= 120 && !thumb.dataset.fallback) {
+      thumb.dataset.fallback = '1';
+      thumb.src = `https://i.ytimg.com/vi/${facade.dataset.ytId}/hqdefault.jpg`;
+    }
+  };
+  thumb.addEventListener('load', fallback);
+  if (thumb.complete) fallback();
+  facade.addEventListener('click', () => {
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${facade.dataset.ytId}?autoplay=1`;
+    iframe.title = facade.dataset.ytTitle || 'Videoclip';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    facade.replaceWith(iframe);
+    iframe.focus();
+  }, { once: true });
+});
