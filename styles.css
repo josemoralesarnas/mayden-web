@@ -1462,3 +1462,9 @@ body .single-grid.is-dragging,body .media-carousel.is-dragging{cursor:grabbing!i
 :is(.yt-facade:hover .yt-play,.yt-facade:focus-visible .yt-play){background:linear-gradient(145deg,#fff5,#ffffff1a);transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){.yt-facade img,.yt-play{transition:none}
 }
+.brand-wordmark{line-height:0;display:block}
+.brand-wordmark img{filter:drop-shadow(0 2px 8px #0008);width:auto;height:52px;display:block}
+@media (max-width:640px){.brand-wordmark img{height:42px}
+}
+@media (max-width:460px){.brand-wordmark img{height:38px}
+}
