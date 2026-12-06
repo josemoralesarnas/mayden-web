@@ -1544,3 +1544,18 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .hero .project-disc-link{transition:transform .7s cubic-bezier(.22,.8,.24,1),filter .4s,box-shadow .5s}
 .hero.project-details-open .project-disc-stage{width:min(136vw,82vh,760px);top:55%;left:50%;transform:translate(-50%,-50%) translateY(-18svh) scale(.78)}}
 @media (max-width:460px){.hero.project-details-open .project-disc-stage{width:144vw;top:56%}}
+/* Discos más realistas: reflejo arcoíris de CD, surcos, aro transparente del centro y flote suave */
+@property --sheen-drift{syntax:"<angle>";inherits:true;initial-value:0deg}
+.disc-grooves,.disc-sheen,.disc-hub{pointer-events:none;border-radius:50%;position:absolute;top:0;bottom:0;left:0;right:0}
+.disc-grooves{z-index:2;opacity:.5;mix-blend-mode:overlay;background:repeating-radial-gradient(circle,#fff0 0 1.6px,#ffffff14 1.9px 2.2px,#0000 2.5px 3.4px);-webkit-mask:radial-gradient(circle,#0000 0 21%,#000 23% 97%,#0000 98%);mask:radial-gradient(circle,#0000 0 21%,#000 23% 97%,#0000 98%)}
+.disc-sheen{z-index:3;--sheen-a:calc(var(--tilt-y,0deg) * 9 + var(--tilt-x,0deg) * 6 + var(--sheen-drift));mix-blend-mode:screen;opacity:.42;background:conic-gradient(from calc(20deg + var(--sheen-a)),#0000 0deg,#ff4fd855 18deg,#ffe06655 32deg,#6dffb755 46deg,#59c8ff66 60deg,#b68cff55 74deg,#0000 92deg,#0000 180deg,#ff4fd855 198deg,#ffe06655 212deg,#6dffb755 226deg,#59c8ff66 240deg,#b68cff55 254deg,#0000 272deg),linear-gradient(calc(120deg + var(--sheen-a)),#0000 38%,#ffffff3d 47%,#fff9 50%,#ffffff3d 53%,#0000 62%);-webkit-mask:radial-gradient(circle,#0000 0 19%,#000 24% 92%,#0000 99%);mask:radial-gradient(circle,#0000 0 19%,#000 24% 92%,#0000 99%);animation:16s ease-in-out infinite alternate disc-sheen-drift}
+.disc-sheen--side{opacity:.28;animation-duration:22s}
+@keyframes disc-sheen-drift{0%{--sheen-drift:-18deg}to{--sheen-drift:28deg}}
+.disc-hub{z-index:4;background:radial-gradient(circle,#0000 0 9%,#ffffff47 9.3% 9.8%,#dfe6ee17 10% 15.4%,#ffffff5c 15.7% 16.1%,#ffffff0f 16.4% 19.4%,#0000002e 19.7% 20.2%,#0000 20.7%)}
+.project-disc-link.is-audio-playing .disc-sheen{animation:12s linear infinite reverse project-audio-spin,16s ease-in-out infinite alternate disc-sheen-drift}
+.project-disc-art{box-shadow:inset 0 0 0 1px #0007,inset 0 0 40px #0006}
+/* Flote suave de todo el escenario (no choca con los transform del disco) */
+.hero .project-disc-stage{animation:7s ease-in-out infinite disc-float}
+@keyframes disc-float{0%,to{translate:0 0}50%{translate:0 -9px}}
+.project-disc-link{box-shadow:0 38px 60px -18px #000d,0 14px 24px #0008,inset 0 0 0 1px #ffffffb3}
+@media (prefers-reduced-motion:reduce){.disc-sheen,.hero .project-disc-stage,.project-disc-link.is-audio-playing .disc-sheen{animation:none}}
