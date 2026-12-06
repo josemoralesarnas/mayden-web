@@ -1538,3 +1538,9 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .floating-whatsapp .wa-icon{flex:0 0 28px;width:28px;height:28px;display:block}
 .floating-whatsapp .whatsapp-label{color:#0a0c10}
 @media (max-width:760px){.floating-whatsapp .wa-icon{flex-basis:24px;width:24px;height:24px}}
+/* Animación al abrir/cerrar la info del disco en móvil: solo transform (sin saltos ni recortes) */
+.hero.project-details-open .project-disc-link,.hero.project-details-open .project-disc-link:hover{transform:perspective(1600px) translate(0) rotateZ(0) rotateY(0) rotateX(0) scale(.96)}
+@media (max-width:760px){.hero .project-disc-stage{will-change:transform;transition:transform .7s cubic-bezier(.22,.8,.24,1),opacity .45s,visibility .45s}
+.hero .project-disc-link{transition:transform .7s cubic-bezier(.22,.8,.24,1),filter .4s,box-shadow .5s}
+.hero.project-details-open .project-disc-stage{width:min(136vw,82vh,760px);top:55%;left:50%;transform:translate(-50%,-50%) translateY(-18svh) scale(.78)}}
+@media (max-width:460px){.hero.project-details-open .project-disc-stage{width:144vw;top:56%}}

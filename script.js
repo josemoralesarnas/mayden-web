@@ -336,6 +336,10 @@ const setProjectDetailsOpen = (open) => {
   if (open) window.requestAnimationFrame(fitProjectInfoTitle);
 };
 projectLink?.setAttribute('aria-controls', 'project-details-panel');
+// Quita la clase de animación al terminar: si se queda puesta, al abrir/cerrar la info se relanza la animación y el disco da un salto.
+[projectLink, document.querySelector('.project-info-panel'), document.querySelector('[data-backdrop-title]')].forEach((element) => {
+  element?.addEventListener('animationend', (event) => { if (event.target === element) element.classList.remove('is-changing'); });
+});
 projectLink?.addEventListener('click', (event) => {
   event.preventDefault();
   playProjectPreview(projectEntries[activeProject]);
