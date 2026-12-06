@@ -1638,7 +1638,7 @@ body.player-modal-open{overflow:hidden!important}
 .hero.project-details-open .project-info-panel .project-info-title-line h2{width:auto;margin:0;flex:0 1 auto;font-size:var(--project-title-size,clamp(20px,2.4vw,34px));overflow-wrap:normal;word-break:normal;hyphens:none}
 @media(hover:hover) and (pointer:fine){
   body,body *{cursor:url("assets/cursors/chrome-arrow.png") 2 1,auto!important}
-  body a,body a *,body button,body button *,body [role="button"],body [role="button"] *,body summary,body label[for],body select,body input[type="button"],body input[type="submit"],body input[type="reset"],body input[type="checkbox"],body input[type="radio"]{cursor:url("assets/cursors/chrome-star.png") 16 16,pointer!important}
+  body a,body a *,body button,body button *,body [role="button"],body [role="button"] *,body summary,body label[for],body select,body input[type="button"],body input[type="submit"],body input[type="reset"],body input[type="checkbox"],body input[type="radio"]{cursor:url("assets/cursors/chrome-star-solid.png") 16 16,pointer!important}
   body input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),body textarea,body [contenteditable="true"]{cursor:text!important}
   body .single-grid,body .media-carousel{cursor:grab!important}
   body .single-grid.is-dragging,body .media-carousel.is-dragging{cursor:grabbing!important}
