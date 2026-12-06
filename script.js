@@ -167,7 +167,8 @@ const projectEntries = [
     kind: 'ÁLBUM',
     previewKey: previewKeyForTitle(card.querySelector('h3')?.textContent.trim() || '')
   }))
-].filter((entry) => entry.title && entry.image && entry.href !== '#')
+].map((entry) => ({ ...entry, thumb: entry.image, image: entry.image.replace(/-480\.webp$/, '.webp') }))
+ .filter((entry) => entry.title && entry.image && entry.href !== '#')
  .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, 'es'));
 const featuredIndex = projectEntries.findIndex((entry) => entry.title.toLocaleUpperCase('es') === 'PLEGARIA');
 if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredIndex, 1));
@@ -213,7 +214,7 @@ const renderProject = (index, movement = 1, animateSides = true) => {
     { disc: document.querySelector('.project-side--right'), image: document.querySelector('.project-side--right img'), project: next, label: 'Siguiente' }
   ].filter((side) => side.disc && side.image);
   const updateSideArtwork = () => sideDiscs.forEach(({ image, project: sideProject, label }) => {
-    image.src = sideProject.image;
+    image.src = sideProject.thumb || sideProject.image;
     image.alt = `${label}: ${sideProject.title}`;
   });
   sideDiscs.forEach(({ disc }) => {
@@ -264,23 +265,31 @@ const preloadProgress = document.querySelector('[data-preload-progress]');
 const preloadPercent = document.querySelector('[data-preload-percent]');
 const preloadAllProjectArt = async () => {
   const images = [...new Set(projectEntries.map((project) => project.image))];
+  const thumbs = [...new Set(projectEntries.map((project) => project.thumb).filter(Boolean))];
+  // Solo bloqueamos la portada con lo que se ve al entrar (disco central y
+  // laterales). El resto se precarga en segundo plano cuando el navegador
+  // está libre, así la web aparece casi al instante.
+  const lastThumb = projectEntries[projectEntries.length - 1]?.thumb;
+  const visible = [...new Set([images[0], projectEntries[1]?.thumb, lastThumb].filter(Boolean))];
   let loadedCount = 0;
-  if (preloadTotal) preloadTotal.textContent = String(images.length).padStart(2, '0');
+  if (preloadTotal) preloadTotal.textContent = String(visible.length).padStart(2, '0');
   if (preloadCounter) preloadCounter.textContent = '00';
-  const loadImage = (src) => new Promise((resolve) => {
+  const loadImage = (src, track = false) => new Promise((resolve) => {
     const image = new Image();
     image.decoding = 'async';
-    image.fetchPriority = 'low';
+    image.fetchPriority = track ? 'high' : 'low';
     let finished = false;
     const finish = async () => {
       if (finished) return;
       finished = true;
       if (image.decode) await image.decode().catch(() => {});
-      loadedCount += 1;
-      const percent = Math.round((loadedCount / images.length) * 100);
-      if (preloadCounter) preloadCounter.textContent = String(loadedCount).padStart(2, '0');
-      if (preloadPercent) preloadPercent.textContent = `${percent}%`;
-      if (preloadProgress) preloadProgress.style.width = `${percent}%`;
+      if (track) {
+        loadedCount += 1;
+        const percent = Math.round((loadedCount / visible.length) * 100);
+        if (preloadCounter) preloadCounter.textContent = String(loadedCount).padStart(2, '0');
+        if (preloadPercent) preloadPercent.textContent = `${percent}%`;
+        if (preloadProgress) preloadProgress.style.width = `${percent}%`;
+      }
       resolve();
     };
     image.onload = finish;
@@ -288,9 +297,21 @@ const preloadAllProjectArt = async () => {
     image.src = src;
     if (image.complete) finish();
   });
-  for (let offset = 0; offset < images.length; offset += 3) {
-    await Promise.all(images.slice(offset, offset + 3).map(loadImage));
+  await Promise.all(visible.map((src) => loadImage(src, true)));
+  const idle = (fn) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 200));
+  // Orden de calentado: vecinos primero (siguiente y anterior), luego el resto.
+  const queue = [];
+  for (let i = 1; i < projectEntries.length; i += 1) {
+    [projectEntries[i], projectEntries[projectEntries.length - i]].forEach((entry) => {
+      if (entry?.image && !queue.includes(entry.image)) queue.push(entry.image);
+    });
   }
+  thumbs.forEach((src) => { if (!visible.includes(src)) queue.push(src); });
+  const step = () => {
+    const batch = queue.splice(0, 2);
+    if (batch.length) Promise.all(batch.map((src) => loadImage(src))).then(() => idle(step));
+  };
+  idle(step);
   document.querySelector('#inicio')?.classList.remove('is-preloading');
   if (projectPreloader) {
     projectPreloader.classList.add('is-done');
@@ -457,21 +478,8 @@ if (mediaCarousels.length) {
   let dragCarousel = null;
   let wasDragged = false;
   let suppressClick = false;
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchStartScroll = 0;
-  let touchCarousel = null;
-  let touchHorizontalDrag = false;
-  const finishTouchCarousel = () => {
-    if (!touchCarousel) return;
-    touchCarousel.classList.remove('is-dragging');
-    if (touchHorizontalDrag) {
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 300);
-    }
-    touchCarousel = null;
-    touchHorizontalDrag = false;
-  };
+  let pendingDragLeft = 0;
+  let dragFrame = 0;
   mediaCarousels.forEach((carousel) => carousel.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch' || event.target.closest('button')) return;
     if (mediaPlayer?.classList.contains('is-expanded')) return;
@@ -482,35 +490,18 @@ if (mediaCarousels.length) {
     wasDragged = false;
     carousel.classList.add('is-dragging');
   }));
-  mediaCarousels.forEach((carousel) => {
-    carousel.addEventListener('touchstart', (event) => {
-      if (event.touches.length !== 1 || mediaPlayer?.classList.contains('is-expanded') || carousel.scrollWidth <= carousel.clientWidth || event.target.closest('button')) return;
-      touchCarousel = carousel;
-      touchStartX = event.touches[0].clientX;
-      touchStartY = event.touches[0].clientY;
-      touchStartScroll = carousel.scrollLeft;
-      touchHorizontalDrag = false;
-    }, { passive: true });
-    carousel.addEventListener('touchmove', (event) => {
-      if (touchCarousel !== carousel || event.touches.length !== 1) return;
-      const deltaX = event.touches[0].clientX - touchStartX;
-      const deltaY = event.touches[0].clientY - touchStartY;
-      if (!touchHorizontalDrag && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        touchHorizontalDrag = true;
-        carousel.classList.add('is-dragging');
-      }
-      if (!touchHorizontalDrag) return;
-      event.preventDefault();
-      carousel.scrollLeft = touchStartScroll - deltaX;
-    }, { passive: false });
-    carousel.addEventListener('touchend', finishTouchCarousel, { passive: true });
-    carousel.addEventListener('touchcancel', finishTouchCarousel, { passive: true });
-  });
+  // En táctil dejamos el desplazamiento nativo del navegador (con inercia y
+  // snap), que es mucho más fluido que mover scrollLeft a mano en touchmove.
   window.addEventListener('pointermove', (event) => {
     if (activePointer !== event.pointerId || !dragCarousel) return;
     const delta = event.clientX - pointerStart;
     if (Math.abs(delta) > 5) wasDragged = true;
-    dragCarousel.scrollLeft = scrollStart - delta;
+    pendingDragLeft = scrollStart - delta;
+    if (dragFrame) return;
+    dragFrame = window.requestAnimationFrame(() => {
+      dragFrame = 0;
+      if (dragCarousel) dragCarousel.scrollLeft = pendingDragLeft;
+    });
   });
   window.addEventListener('pointerup', (event) => {
     if (activePointer !== event.pointerId) return;
