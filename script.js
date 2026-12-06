@@ -182,6 +182,15 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
   projectTitle.textContent = project.title;
+  const backdropTitle = document.querySelector('[data-backdrop-title]');
+  if (backdropTitle && backdropTitle.textContent !== project.title) {
+    backdropTitle.textContent = project.title;
+    backdropTitle.dataset.text = project.title;
+    backdropTitle.style.setProperty('--len', Math.max(project.title.length, 6));
+    backdropTitle.classList.remove('is-changing');
+    void backdropTitle.offsetWidth;
+    backdropTitle.classList.add('is-changing');
+  }
   projectCover.src = project.image;
   projectCover.alt = `Portada de ${project.title}`;
   if (projectLink) { projectLink.href = project.href; projectLink.setAttribute('aria-label', `Abrir ${project.title} en Listen`); }
