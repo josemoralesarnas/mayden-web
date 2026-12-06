@@ -1519,3 +1519,13 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .footer-star{width:26px;height:26px}
 .footer-wordmark{width:auto;height:30px;display:block}
 @media (prefers-reduced-motion:reduce){.nav a:before{transition:none}}
+/* Portada: nombre del proyecto gigante entre los discos laterales y el central, lettering cromado */
+.hero-backdrop-title{z-index:1;pointer-events:none;place-items:center;width:100vw;height:100%;display:grid;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);perspective:900px}
+.hero-backdrop-title span{--size:min(calc(150vw / var(--len,8)),38vh,320px);text-align:center;white-space:nowrap;letter-spacing:-.055em;color:#dfe6ee;-webkit-text-fill-color:transparent;text-transform:uppercase;background:linear-gradient(#fff 0%,#c3ccd6 26%,#fff 42%,#56616f 54%,#dfe6ee 70%,#8b96a4 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px #ffffffb3;max-width:96vw;font-size:var(--size);font-style:italic;font-weight:900;line-height:.86;display:block;position:relative;transform:rotateX(12deg) scaleY(1.16) skew(-8deg);filter:drop-shadow(0 6px 0 #0b0e13) drop-shadow(0 18px 30px #000c)}
+.hero-backdrop-title span:after{content:attr(data-text);-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #dfe6ee40;background:none;position:absolute;top:.07em;left:.04em;right:-.04em;z-index:-1}
+.hero-backdrop-title span.is-changing{animation:.9s cubic-bezier(.18,.82,.22,1) both backdrop-title-in}
+@keyframes backdrop-title-in{0%{opacity:0;letter-spacing:.04em}to{opacity:1}}
+.hero.project-details-open .hero-backdrop-title{opacity:0;transition:opacity .4s}
+@media (max-width:760px){.hero-backdrop-title{height:auto;top:0;transform:translate(-50%,-34%)}
+.hero-backdrop-title span{--size:min(calc(150vw / var(--len,8)),16vh,130px)}}
+@media (prefers-reduced-motion:reduce){.hero-backdrop-title span.is-changing{animation:none}}
