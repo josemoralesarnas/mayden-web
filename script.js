@@ -182,6 +182,8 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
   projectTitle.textContent = project.title;
+  const nowTitle = document.querySelector('[data-now-title]');
+  if (nowTitle) nowTitle.textContent = project.title;
   projectCover.src = project.image;
   projectCover.alt = `Portada de ${project.title}`;
   if (projectLink) { projectLink.href = project.href; projectLink.setAttribute('aria-label', `Abrir ${project.title} en Listen`); }
