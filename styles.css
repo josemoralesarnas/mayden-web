@@ -1670,3 +1670,9 @@ body.player-modal-open{overflow:hidden!important}
 .project-disc-stage:after,.site-view:not(.hero):before{will-change:transform;backface-visibility:hidden}
 /* Aislar el pintado de las tarjetas de los carruseles y de las vistas. */
 .single-carousel-shell .single,.album-tile{contain:layout style}
+
+/* Logotipo MAYDEN cromado en la cabecera */
+.brand-wordmark{display:block;line-height:0}
+.brand-wordmark img{display:block;height:52px;width:auto;filter:drop-shadow(0 2px 8px #0008)}
+@media(max-width:640px){.brand-wordmark img{height:42px}}
+@media(max-width:460px){.brand-wordmark img{height:38px}}
