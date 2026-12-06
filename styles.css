@@ -1468,3 +1468,64 @@ body .single-grid.is-dragging,body .media-carousel.is-dragging{cursor:grabbing!i
 }
 @media (max-width:460px){.brand-wordmark img{height:38px}
 }
+/* Estética cromada Y2K: paleta unificada, portada, pie, detalles */
+:root{--yellow:#e4eaf1;--red:#5d6876;--turquoise:#dfe6ee;--blue:#3a4350;--chrome-line:linear-gradient(90deg,#fff 0%,#9aa6b4 22%,#f4f7fa 40%,#5f6b79 58%,#dfe5ec 76%,#0000 100%);--holo:linear-gradient(90deg,#d9f7ff 0%,#f1dcff 35%,#fff3d1 65%,#d9f7ff 100%)}
+.yellow-kicker,.video-caption .yellow-kicker,.identity-copy .yellow-kicker,.origin-heading .yellow-kicker,.production-playlist .work-index{color:#dfe6ee;-webkit-text-fill-color:transparent;text-shadow:none;background:var(--holo);-webkit-background-clip:text;background-clip:text}
+.release-badge{color:#0a0c10!important;text-shadow:none;background:linear-gradient(#fff 0%,#c9d1db 40%,#f4f7fa 60%,#8f9aa8 100%)!important;border:1px solid #fff!important;box-shadow:0 0 0 1px #0006,0 0 16px #dce5f259!important}
+.single-carousel-shell{background:linear-gradient(145deg,#151a21,#090b0f 62%,#12161c)!important;border-color:#dce5f238!important;box-shadow:0 22px 50px #0009,inset 0 1px #ffffff1f!important}
+.mode-switch{background:linear-gradient(#ffffff14,#06080bcc)}
+.player-expand{color:#e9eef4;background:linear-gradient(#ffffff2e 0%,#fff0 52%),#0d1015;box-shadow:inset 0 1px #ffffff6b}
+.player-led i{background:#dfe6ee;box-shadow:0 0 8px #dce5f2aa}
+.footer-links a:hover,.socials a:hover,.project-info-panel>a{color:#fff}
+.project-position i{background:#8b96a4}
+.contact-form input,.contact-form textarea{border-left-color:#dce5f259}
+.contact-form input:focus,.contact-form textarea:focus{border-color:#dce5f2a6;box-shadow:0 0 0 3px #dce5f21f}
+/* Iconos de redes en SVG */
+.socials a{display:inline-grid;place-items:center;width:18px;height:18px}
+.social-icon{fill:currentColor;width:15px;height:15px;display:block}
+/* Portada: título del lanzamiento y botón de escuchar */
+.hero-now{z-index:7;white-space:nowrap;align-items:center;gap:14px;display:flex;position:absolute;bottom:clamp(14px,3vh,30px);left:50%;transform:translate(-50%);transition:opacity .35s,visibility .35s}
+.hero-now-kicker{letter-spacing:.2em;color:#9aa5b2;font-size:8px;font-weight:800}
+.hero-now-title{letter-spacing:-.02em;color:#e6ebf1;-webkit-text-fill-color:transparent;background:linear-gradient(#fff 0%,#aeb8c5 30%,#f6f8fa 48%,#7b8796 62%,#e8edf2 100%);-webkit-background-clip:text;background-clip:text;font-size:clamp(17px,1.8vw,24px);font-weight:900;filter:drop-shadow(0 2px 6px #000c)}
+.hero-now-listen{color:#0a0c10;letter-spacing:.16em;background:linear-gradient(#fff 0%,#d7dee6 35%,#9aa6b4 52%,#f2f5f8 70%,#b5bfca 100%);border:1px solid #fff;border-radius:999px;align-items:center;gap:8px;padding:8px 15px;font-size:9px;font-weight:900;transition:transform .2s,box-shadow .2s;display:inline-flex;box-shadow:inset 0 1px #fff,0 6px 18px #000a}
+.hero-now-listen:hover,.hero-now-listen:focus-visible{transform:translateY(-2px);box-shadow:inset 0 1px #fff,0 0 0 4px #dce5f22e,0 10px 24px #000c}
+.hero.is-preloading .hero-now,.hero.project-details-open .hero-now{opacity:0;visibility:hidden}
+.hero .project-position{display:none}
+@media (max-width:760px){.hero-now{gap:10px;bottom:clamp(40px,7vh,64px)}
+.hero-now-kicker{display:none}
+.hero-now-title{max-width:52vw;overflow:hidden;text-overflow:ellipsis}}
+/* Identidad: la foto ocupa toda la tarjeta en móvil */
+@media (max-width:900px){.identity-portrait{min-height:0;max-height:none;height:auto}
+.identity-portrait img{aspect-ratio:4/5;height:auto;min-height:0;max-height:none}}
+/* Botón de WhatsApp más discreto en móvil y oculto en Contacto */
+@media (max-width:760px){.floating-whatsapp{width:46px!important;height:46px!important;padding:0!important;justify-content:center;bottom:14px!important;right:14px!important}
+.floating-whatsapp img{width:32px!important;height:32px!important}
+.floating-whatsapp .whatsapp-label{display:none}}
+html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;pointer-events:none}
+/* Menos aire sobre los títulos de sección */
+.site-view:not(.hero){padding-top:clamp(92px,11vh,118px)}
+.site-view:not(.hero) .section-title{margin-top:0}
+@media (max-width:760px){.site-view:not(.hero){padding-top:92px}}
+/* Línea de título cromada con estrella */
+.site-view:not(.hero) .section-title .title-rule{background:var(--chrome-line);height:2px;position:relative;box-shadow:0 0 10px #dce5f222}
+.site-view:not(.hero) .section-title .title-rule:after{content:"";background:linear-gradient(135deg,#fff,#8e99a7 50%,#f4f7fa);width:14px;height:14px;position:absolute;top:50%;left:-2px;transform:translateY(-50%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #fff8)}
+/* Fondo: brillos de estrella y cuadrícula tenue */
+.site-view:not(.hero):before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='740' height='610'%3E%3Cg fill='%23dfe6ee'%3E%3Cpath d='M92 64l1.6 6.4 6.4 1.6-6.4 1.6-1.6 6.4-1.6-6.4-6.4-1.6 6.4-1.6z' opacity='.22'/%3E%3Cpath d='M521 151l1.2 4.8 4.8 1.2-4.8 1.2-1.2 4.8-1.2-4.8-4.8-1.2 4.8-1.2z' opacity='.18'/%3E%3Cpath d='M318 433l2 8 8 2-8 2-2 8-2-8-8-2 8-2z' opacity='.12'/%3E%3Cpath d='M668 512l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1z' opacity='.3'/%3E%3Cpath d='M176 338l.9 3.2 3.2.9-3.2.9-.9 3.2-.9-3.2-3.2-.9 3.2-.9z' opacity='.25'/%3E%3Ccircle cx='247' cy='191' r='1' opacity='.3'/%3E%3Ccircle cx='433' cy='37' r='.8' opacity='.28'/%3E%3Ccircle cx='58' cy='561' r='1' opacity='.22'/%3E%3Ccircle cx='611' cy='298' r='.9' opacity='.26'/%3E%3Ccircle cx='392' cy='586' r='.7' opacity='.2'/%3E%3C/g%3E%3C/svg%3E") 0 0/740px 610px,linear-gradient(90deg,#dce5f204 1px,#0000 1px) 0 0/96px 96px,linear-gradient(#dce5f204 1px,#0000 1px) 0 0/96px 96px,radial-gradient(at 82% 12%,#c9f2ff0d 0%,#0000 38%),radial-gradient(at 12% 86%,#ecd6ff0b 0%,#0000 40%),linear-gradient(#050608,#080a0e 54%,#050608)}
+/* Menú: subrayado cromado y destello al pasar */
+.nav a:not(.nav-external):after{background:var(--chrome-line);opacity:1;height:2px;box-shadow:0 0 8px #ffffff40}
+.nav a:not(.nav-external):before{content:"";opacity:0;background:linear-gradient(135deg,#fff,#a9b3bf);width:7px;height:7px;transition:opacity .2s,transform .3s;position:absolute;top:2px;right:-9px;transform:scale(.4) rotate(0);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.nav a:not(.nav-external):hover:before,.nav a.active:before{opacity:1;transform:scale(1) rotate(45deg)}
+.nav a.active{color:#fff}
+@media (max-width:760px){.nav a:not(.nav-external):before{display:none}}
+/* Email de contacto en una línea, en cromo y sin brillo verdoso */
+.email{white-space:nowrap;overflow-wrap:normal;text-shadow:none;filter:drop-shadow(0 6px 18px #0009);font-size:clamp(22px,2.4vw,40px)}
+@media (max-width:760px){.email{font-size:clamp(18px,6.2vw,28px)}}
+/* Videoclips: botón de play cromado */
+.yt-play{background:linear-gradient(#fff 0%,#d7dee6 35%,#8f9aa8 52%,#f2f5f8 70%,#aab4c0 100%);border:1px solid #fff;box-shadow:inset 0 1px #fff,0 0 0 6px #dce5f21f,0 12px 32px #000b}
+.yt-play:before{border-left-color:#0a0c10}
+:is(.yt-facade:hover .yt-play,.yt-facade:focus-visible .yt-play){background:linear-gradient(#fff 0%,#e9eef3 35%,#a5b0bd 52%,#fff 70%,#c3ccd6 100%)}
+/* Pie: logotipo cromado */
+.footer-brand{-webkit-text-fill-color:initial;background:none;align-items:center;gap:8px;display:inline-flex}
+.footer-star{width:26px;height:26px}
+.footer-wordmark{width:auto;height:30px;display:block}
+@media (prefers-reduced-motion:reduce){.hero-now,.hero-now-listen,.nav a:before{transition:none}}
