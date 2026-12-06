@@ -183,10 +183,10 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
   projectTitle.textContent = project.title;
   const backdropTitle = document.querySelector('[data-backdrop-title]');
-  if (backdropTitle && backdropTitle.textContent !== project.title) {
-    backdropTitle.textContent = project.title;
-    backdropTitle.dataset.text = project.title;
-    backdropTitle.style.setProperty('--len', Math.max(project.title.length, 6));
+  if (backdropTitle && backdropTitle.dataset.title !== project.title) {
+    backdropTitle.dataset.title = project.title;
+    const line = `${project.title} ✦ `.repeat(Math.max(4, Math.ceil(48 / (project.title.length + 3))));
+    backdropTitle.querySelectorAll('.hb-row').forEach((row) => { row.textContent = line; });
     backdropTitle.classList.remove('is-changing');
     void backdropTitle.offsetWidth;
     backdropTitle.classList.add('is-changing');
