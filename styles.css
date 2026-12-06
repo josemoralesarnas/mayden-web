@@ -1483,17 +1483,12 @@ body .single-grid.is-dragging,body .media-carousel.is-dragging{cursor:grabbing!i
 /* Iconos de redes en SVG */
 .socials a{display:inline-grid;place-items:center;width:18px;height:18px}
 .social-icon{fill:currentColor;width:15px;height:15px;display:block}
-/* Portada: título del lanzamiento y botón de escuchar */
-.hero-now{z-index:7;white-space:nowrap;align-items:center;gap:14px;display:flex;position:absolute;bottom:clamp(14px,3vh,30px);left:50%;transform:translate(-50%);transition:opacity .35s,visibility .35s}
-.hero-now-kicker{letter-spacing:.2em;color:#9aa5b2;font-size:8px;font-weight:800}
-.hero-now-title{letter-spacing:-.02em;color:#e6ebf1;-webkit-text-fill-color:transparent;background:linear-gradient(#fff 0%,#aeb8c5 30%,#f6f8fa 48%,#7b8796 62%,#e8edf2 100%);-webkit-background-clip:text;background-clip:text;font-size:clamp(17px,1.8vw,24px);font-weight:900;filter:drop-shadow(0 2px 6px #000c)}
-.hero-now-listen{color:#0a0c10;letter-spacing:.16em;background:linear-gradient(#fff 0%,#d7dee6 35%,#9aa6b4 52%,#f2f5f8 70%,#b5bfca 100%);border:1px solid #fff;border-radius:999px;align-items:center;gap:8px;padding:8px 15px;font-size:9px;font-weight:900;transition:transform .2s,box-shadow .2s;display:inline-flex;box-shadow:inset 0 1px #fff,0 6px 18px #000a}
-.hero-now-listen:hover,.hero-now-listen:focus-visible{transform:translateY(-2px);box-shadow:inset 0 1px #fff,0 0 0 4px #dce5f22e,0 10px 24px #000c}
-.hero.is-preloading .hero-now,.hero.project-details-open .hero-now{opacity:0;visibility:hidden}
+/* Portada: el nombre va impreso en el disco, curvado como en un CD */
+.disc-label{z-index:4;pointer-events:none;width:100%;height:100%;position:absolute;top:0;left:0;overflow:visible}
+.disc-label text{font-family:var(--font);fill:url(#disc-chrome);paint-order:stroke;stroke:#05060899;stroke-width:3px;stroke-linejoin:round}
+.disc-label-title{letter-spacing:.14em;font-size:12.5px;font-weight:900;filter:drop-shadow(0 1px 1.5px #000c)}
+.disc-label-brand{letter-spacing:.4em;opacity:.75;font-size:6px;font-weight:800}
 .hero .project-position{display:none}
-@media (max-width:760px){.hero-now{gap:10px;bottom:clamp(40px,7vh,64px)}
-.hero-now-kicker{display:none}
-.hero-now-title{max-width:52vw;overflow:hidden;text-overflow:ellipsis}}
 /* Identidad: la foto ocupa toda la tarjeta en móvil */
 @media (max-width:900px){.identity-portrait{min-height:0;max-height:none;height:auto}
 .identity-portrait img{aspect-ratio:4/5;height:auto;min-height:0;max-height:none}}
@@ -1528,4 +1523,4 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .footer-brand{-webkit-text-fill-color:initial;background:none;align-items:center;gap:8px;display:inline-flex}
 .footer-star{width:26px;height:26px}
 .footer-wordmark{width:auto;height:30px;display:block}
-@media (prefers-reduced-motion:reduce){.hero-now,.hero-now-listen,.nav a:before{transition:none}}
+@media (prefers-reduced-motion:reduce){.nav a:before{transition:none}}
