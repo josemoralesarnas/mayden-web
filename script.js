@@ -182,11 +182,6 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
   projectTitle.textContent = project.title;
-  const discTitle = document.querySelector('[data-disc-title]');
-  if (discTitle) {
-    discTitle.firstElementChild.textContent = project.title;
-    discTitle.style.fontSize = `${project.title.length > 26 ? 7.5 : project.title.length > 16 ? 9.5 : 12.5}px`;
-  }
   projectCover.src = project.image;
   projectCover.alt = `Portada de ${project.title}`;
   if (projectLink) { projectLink.href = project.href; projectLink.setAttribute('aria-label', `Abrir ${project.title} en Listen`); }
