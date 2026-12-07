@@ -1651,3 +1651,13 @@ html[data-route-dir=back]::view-transition-new(root){animation-duration:.8s}
 @keyframes route-fallback-in{0%{clip-path:circle(0 at var(--route-x) var(--route-y));transform:scale(1.05);filter:brightness(1.8) saturate(.3)}to{clip-path:circle(var(--route-r) at var(--route-x) var(--route-y));transform:none;filter:none}}
 @media (max-width:760px){@keyframes route-old-out{to{opacity:.1;transform:scale(.94)}}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+/* Borde de los discos rediseñado: canto fino de policarbonato como un CD real (sustituye al anillo cromado) */
+.project-disc-link,.project-disc-link:hover,.project-side,.project-side:hover,.project-side--left:hover,.project-side--right:hover{padding:1.5%!important;border:0!important;background:linear-gradient(135deg,#ffffff4d 0%,#dfe7f01f 38%,#b4c0cc14 62%,#ffffff2e 100%)!important;box-shadow:0 34px 60px #000b,0 10px 18px #0007,inset 0 0 0 1px #ffffffc0,inset 0 0 0 1.6px #ffffff26!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.project-disc-rim{display:none!important}
+.project-disc-art{border:0!important;box-shadow:0 0 0 1px #00000070,0 0 0 1.6px #ffffff1f,inset 0 0 40px #0005!important}
+.project-side>img{border:0!important;border-radius:50%;box-shadow:0 0 0 1px #00000070,0 0 0 1.6px #ffffff1f}
+.disc-edge{background:#cfd6de;filter:brightness(calc(1 - var(--i) * .07));transform:translateZ(calc(var(--i) * -.75px))}
+.project-disc-link:after,.project-side:after{transform:translateZ(-6.5px)!important;background:#79838f!important;border:0!important}
+.project-disc-link:before,.project-disc-link:hover:before{opacity:.55;background:radial-gradient(ellipse 40% 28% at 30% 18%,#ffffff26,#0000 70%)}
+.disc-edge{background:none!important;border:1.2px solid #c9d1da;filter:brightness(calc(1 - var(--i) * .07))}
+.project-disc-link:after,.project-side:after{background:none!important;border:1.2px solid #6f7985!important;box-shadow:none!important}
