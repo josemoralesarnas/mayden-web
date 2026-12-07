@@ -73,13 +73,12 @@ const MERCH_PRODUCTS = [
             ? `<label><input type="radio" name="talla-${esc(p.id)}" value="${esc(s)}"${ok && open ? '' : ' disabled'}><span>${esc(s)}</span></label>`
             : `<span>${esc(s)}</span>`;
         }).join('')}</div></fieldset>`
-      : '<p class="mrc-one">Talla única</p>';
+      : '';
     const hint = open && !selectable && sizes.length > 1 ? 'Eliges la talla en el pago' : open && selectable ? 'Elige una talla para comprar' : '';
     const buyHref = open && !selectable ? p.link : '';
     return `<article class="mrc-card${open ? '' : ' is-off'}" data-merch-card="${esc(p.id)}" style="--i:${i}">
       <div class="mrc-frame">
         <div class="mrc-stage">
-          <span class="mrc-tag">MAYDEN.STORE // ${String(i + 1).padStart(3, '0')}</span>
           ${p.sample ? '<span class="mrc-sample">Ejemplo</span>' : ''}
           ${media(p)}
           <i class="mrc-sheen" aria-hidden="true"></i>
