@@ -28,8 +28,10 @@
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261207-discos3d">
   <script src="script.js?v=20261207-discos3d" defer></script>
+  <link rel="stylesheet" href="videoclips.css?v=20261207-videoclips">
   <link rel="stylesheet" href="studio.css?v=20261207-estudio">
   <link rel="stylesheet" href="identity.css?v=20261207-carnet">
+  <script src="videoclips.js?v=20261207-videoclips" defer></script>
   <script src="studio.js?v=20261207-estudio" defer></script>
   <script src="identity.js?v=20261207-identidad" defer></script>
   <link rel="stylesheet" href="contact.css?v=20261207-contacto">
@@ -130,9 +132,28 @@
 
     <section class="videoclips section site-view" id="videoclips" data-route="videoclips" hidden>
       <div class="section-title"><h2>VIDEOCLIPS</h2><span class="title-rule"></span></div>
-      <div class="video-grid">
-        <article class="video-card"><div class="video-frame"><button class="yt-facade" type="button" data-yt-id="gKT0oEuULzg" data-yt-title="LOSE OUR SHAME — videoclip" aria-label="Reproducir el videoclip de LOSE OUR SHAME"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/maxresdefault.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="yt-play" aria-hidden="true"></span></button></div><div class="video-caption"><span class="yellow-kicker">MAYDEN · VIDEOCLIP</span><h3>LOSE OUR SHAME</h3><p>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</p></div></article>
-        <article class="video-card"><div class="video-frame"><button class="yt-facade" type="button" data-yt-id="SVjWXVVu-G4" data-yt-title="DRAMA — videoclip" aria-label="Reproducir el videoclip de DRAMA"><img src="https://i.ytimg.com/vi/SVjWXVVu-G4/maxresdefault.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="yt-play" aria-hidden="true"></span></button></div><div class="video-caption"><span class="yellow-kicker">MAYDEN · VIDEOCLIP</span><h3>DRAMA</h3><p>Una historia de identidad, liberación y aceptación.</p></div></article>
+      <div class="vc" data-vc>
+        <div class="vc-stage">
+          <div class="vc-monitor">
+            <div class="vc-monitor-bar" aria-hidden="true"><span class="vc-dots"><i></i><i></i><i></i></span><span class="vc-monitor-name">MAYDEN TV · <b data-vc-ch>CH 01</b></span><span class="vc-onair"><i></i>ON AIR</span></div>
+            <div class="vc-screen" data-vc-screen>
+              <button class="vc-facade" type="button" data-vc-facade data-yt-id="gKT0oEuULzg" data-yt-title="LOSE OUR SHAME — videoclip" aria-label="Reproducir el videoclip de LOSE OUR SHAME"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/maxresdefault.jpg" alt="" decoding="async" width="1280" height="720"><span class="vc-osd" aria-hidden="true"><span class="vc-osd-tl">▶ PLAY</span><span class="vc-osd-tr" data-vc-osd-ch>CH 01</span><span class="vc-osd-bl">SP 0:00:00</span><span class="vc-osd-br">MAYDEN · VIDEOCLIP</span></span><span class="vc-play" aria-hidden="true"></span></button>
+              <span class="vc-static" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div class="vc-side">
+            <div class="vc-info" aria-live="polite">
+              <span class="yellow-kicker">MAYDEN · VIDEOCLIP</span>
+              <h3 data-vc-title>LOSE OUR SHAME</h3>
+              <p data-vc-desc>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</p>
+            </div>
+        <div class="vc-tapes" role="group" aria-label="Elegir videoclip">
+          <span class="vc-tapes-label" aria-hidden="true">CANALES · 02</span>
+          <button class="vc-tape is-active" type="button" aria-pressed="true" data-vc-tape data-ch="01" data-yt-id="gKT0oEuULzg" data-title="LOSE OUR SHAME" data-desc="Vive la historia de amor, dolor y pasión de Apolo y Jacinto."><span class="vc-tape-thumb"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360"></span><span class="vc-tape-text"><small>CH 01 · VIDEOCLIP</small><b>LOSE OUR SHAME</b><span>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</span></span><i class="vc-tape-reels" aria-hidden="true"></i></button>
+          <button class="vc-tape" type="button" aria-pressed="false" data-vc-tape data-ch="02" data-yt-id="SVjWXVVu-G4" data-title="DRAMA" data-desc="Una historia de identidad, liberación y aceptación."><span class="vc-tape-thumb"><img src="https://i.ytimg.com/vi/SVjWXVVu-G4/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360"></span><span class="vc-tape-text"><small>CH 02 · VIDEOCLIP</small><b>DRAMA</b><span>Una historia de identidad, liberación y aceptación.</span></span><i class="vc-tape-reels" aria-hidden="true"></i></button>
+        </div>
+        </div>
       </div>
     </section>
     <section class="produccion section site-view" id="produccion" data-route="produccion" hidden>
