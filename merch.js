@@ -1,26 +1,31 @@
-// Merch: escaparate MAYDEN.STORE. Los pagos van por Stripe Payment Links (sin backend)
+// Merch: vitrina cuadrada MAYDEN. Los pagos van por Stripe Payment Links (sin backend)
 //
 // ── CÓMO AÑADIR O EDITAR PRODUCTOS ─────────────────────────────────────────
-// Edita solo la lista PRODUCTS de abajo. Cada producto:
-//   name     Nombre visible.
-//   price    Precio en euros (número). Debe coincidir con el de Stripe.
-//   images   Fotos en assets/merch/ (la 1.ª es la principal; la 2.ª aparece al pasar el ratón).
-//            Vacío [] = se dibuja una silueta (mockup: 'cd' | 'tee' | 'hoodie' | 'tote'; para 'cd', cover = portada).
-//   sizes    Tallas, p. ej. ['S','M','L','XL']. Vacío [] = talla única.
-//   link     Enlace de pago de Stripe (https://buy.stripe.com/...).
-//            · Un solo enlace (texto): la talla se elige en el pago de Stripe
-//              (añade en el enlace un campo personalizado desplegable «Talla»).
-//            · Un enlace por talla: { S: 'https://buy.stripe.com/…', M: '…' }.
-//            · Vacío '' = botón «Próximamente».
-//   soldOut  true = muestra «Agotado».
-//   sample   true = producto de ejemplo (lleva la etiqueta «Ejemplo»). Quítalo en los reales.
+// Edita solo la lista MERCH_PRODUCTS. El primero sale en la vitrina grande; el resto, en la estantería.
+//   name      Nombre corto (estantería y textos accesibles).
+//   title     Título grande de la vitrina (si no, se usa name).
+//   subtitle  Línea bajo el título.
+//   price     Precio en euros con IVA (número). Debe coincidir con el de Stripe.
+//   shipping  Envío en euros (solo informativo; se cobra en Stripe).
+//   specs     Ficha: [['Formato', 'CD'], ['Año', '2024'], …].
+//   images    Fotos en assets/merch/ (la 1.ª es la principal; la 2.ª aparece al pasar el ratón).
+//             Vacío [] = se dibuja el objeto (mockup: 'cd' | 'tee' | 'hoodie' | 'tote'; para 'cd', cover = portada).
+//   sizes     Tallas, p. ej. ['S','M','L','XL']. Vacío [] = sin tallas.
+//   link      Enlace de pago de Stripe (https://buy.stripe.com/...).
+//             · Un solo enlace (texto). · Un enlace por talla: { S: '…', M: '…' }. · Vacío '' = «Próximamente».
+//   soldOut   true = muestra «Agotado».
+// MERCH_TEASERS: piezas que se anuncian como «Próximamente» en la estantería.
 // ───────────────────────────────────────────────────────────────────────────
 const MERCH_PRODUCTS = [
   {
     id: 'cd-yokai',
     name: 'YōKAI · CD',
-    description: 'El álbum YōKAI (2024) en CD. Envío por Correos a toda España (5 €).',
+    title: 'YōKAI',
+    subtitle: 'Álbum en CD físico · 2024',
+    description: 'Electropop e hyperpop con coros ominosos y nostalgia de los 2000. El universo de YōKAI, entre Japón y España, ahora en formato físico.',
     price: 8,
+    shipping: 5,
+    specs: [['Formato', 'CD en caja'], ['Lanzamiento', '9 ago 2024'], ['Tirada', '8 copias'], ['Envío', 'Correos · España']],
     images: [],
     mockup: 'cd',
     cover: 'assets/web/Yokai - cover.webp',
@@ -28,80 +33,129 @@ const MERCH_PRODUCTS = [
     link: 'https://buy.stripe.com/fZu4gAdRG6mT1Dyf6R2Ji02',
   },
 ];
+const MERCH_TEASERS = [
+  { mockup: 'tee', name: 'Camiseta' },
+  { mockup: 'hoodie', name: 'Sudadera 冥伝' },
+  { mockup: 'tote', name: 'Tote bag' },
+];
 
 (() => {
   const root = document.querySelector('[data-merch]');
   if (!root) return;
-  const grid = root.querySelector('[data-merch-grid]');
+  const featureEl = root.querySelector('[data-merch-feature]');
+  const shelfEl = root.querySelector('[data-merch-shelf]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STAR = 'assets/logos/mayden-star.png';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const price = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
   const isUrl = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+  const pad = (n) => String(n).padStart(2, '0');
 
-  // Siluetas de ejemplo mientras no haya fotos
+  // Prendas dibujadas mientras no haya fotos
   const garment = 'fill="url(#mrc-cloth)" stroke="#ffffff3a" stroke-width="1.4" stroke-linejoin="round"';
   const seams = 'fill="none" stroke="#ffffff22" stroke-width="1.2" stroke-linecap="round"';
-  const mockups = {
-    tee: `<path ${garment} d="M72 24q28 14 56 0l42 18 20 42-30 13-9-17v122H49V80l-9 17-30-13 20-42z"/><path ${seams} d="M72 24q28 26 56 0M49 80v-2M151 80v-2"/><image href="${STAR}" x="78" y="62" width="44" height="44"/>`,
+  const garments = {
+    tee: `<path ${garment} d="M72 24q28 14 56 0l42 18 20 42-30 13-9-17v122H49V80l-9 17-30-13 20-42z"/><path ${seams} d="M72 24q28 26 56 0"/><image href="${STAR}" x="78" y="62" width="44" height="44"/>`,
     hoodie: `<path ${garment} d="M66 38 42 46q-18 8-22 36L12 186l24 4 14-88v104h100V102l14 88 24-4-8-104q-4-28-22-36l-24-8z"/><path ${garment} d="M66 38q-2-32 34-32t34 32q-14 20-34 20T66 38z"/><path ${seams} d="M66 38q34 34 68 0M92 56l-2 30M108 56l2 30M68 150h64l8 40H60z"/><text x="100" y="128" text-anchor="middle" font-size="26" font-weight="900" fill="url(#mrc-chrome)" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">冥伝</text>`,
-    tote: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="7" stroke-linecap="round" d="M72 76q0-56 28-56t28 56"/><path fill="#d8d2c4" stroke="#ffffff70" stroke-width="1.4" d="M38 72h124l8 134H30z"/><path ${seams} stroke="#0002" d="M38 84h124"/><image href="${STAR}" x="70" y="104" width="60" height="60"/>`,
+    tote: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="7" stroke-linecap="round" d="M72 76q0-56 28-56t28 56"/><path fill="#cfc9bb" stroke="#ffffff70" stroke-width="1.4" d="M38 72h124l8 134H30z"/><image href="${STAR}" x="70" y="104" width="60" height="60"/>`,
   };
-  const cdSvg = (cover) => `<svg class="mrc-mockup mrc-cd" viewBox="0 0 220 200" role="img" aria-label="CD con su caja"><defs><radialGradient id="mrc-disc" cx=".5" cy=".5" r=".5"><stop offset=".16" stop-color="#0b0e13"/><stop offset=".17" stop-color="#dfe5ec"/><stop offset=".3" stop-color="#9aa5b2"/><stop offset=".55" stop-color="#f4f7fa"/><stop offset=".75" stop-color="#b9c3ce"/><stop offset=".97" stop-color="#e8edf2"/><stop offset="1" stop-color="#6f7a88"/></radialGradient><linearGradient id="mrc-holo" x1="0" y1="0" x2="1" y2="1"><stop offset=".2" stop-color="#d9f7ff" stop-opacity="0"/><stop offset=".45" stop-color="#f1dcff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff3d1" stop-opacity=".45"/><stop offset=".8" stop-color="#d9f7ff" stop-opacity="0"/></linearGradient><linearGradient id="mrc-glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="mrc-case"><rect x="14" y="22" width="150" height="150" rx="3"/></clipPath></defs><g class="mrc-cd-disc"><circle cx="128" cy="97" r="70" fill="url(#mrc-disc)"/><circle cx="128" cy="97" r="70" fill="url(#mrc-holo)"/><circle cx="128" cy="97" r="11" fill="#090c11" stroke="#ffffff55"/></g><rect x="10" y="18" width="158" height="158" rx="5" fill="#0d1118" stroke="#ffffff66" stroke-width="1.4"/><image href="${cover}" x="14" y="22" width="150" height="150" preserveAspectRatio="xMidYMid slice" clip-path="url(#mrc-case)"/><rect x="14" y="22" width="150" height="150" fill="url(#mrc-glare)"/><rect x="10" y="18" width="10" height="158" rx="3" fill="#ffffff1c"/></svg>`;
-  const mockupSvg = (type, p = {}) => type === 'cd' ? cdSvg(esc(p.cover || '')) : `<svg class="mrc-mockup" viewBox="0 0 200 220" role="img" aria-label="Diseño de ejemplo"><defs><linearGradient id="mrc-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252b35"/><stop offset=".55" stop-color="#11151b"/><stop offset="1" stop-color="#1b2029"/></linearGradient><linearGradient id="mrc-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb8c5"/><stop offset=".55" stop-color="#6f7a88"/><stop offset="1" stop-color="#e8edf2"/></linearGradient></defs>${mockups[type] || mockups.tee}</svg>`;
+  const garmentSvg = (type) => `<svg class="mrc-garment" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="mrc-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252b35"/><stop offset=".55" stop-color="#11151b"/><stop offset="1" stop-color="#1b2029"/></linearGradient><linearGradient id="mrc-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb8c5"/><stop offset=".55" stop-color="#6f7a88"/><stop offset="1" stop-color="#e8edf2"/></linearGradient></defs>${garments[type] || garments.tee}</svg>`;
 
-  const media = (p) => {
+  // CD en HTML/CSS: caja con portada + disco que sale y gira
+  const cdObject = (p) => `<div class="mrc-cd" role="img" aria-label="${esc(p.name)}: caja de CD con su disco">
+      <div class="mrc-disc" aria-hidden="true"><i></i></div>
+      <div class="mrc-case"><img src="${esc(p.cover)}" alt="" decoding="async"><span class="mrc-case-glare"></span><span class="mrc-case-spine"></span></div>
+    </div>`;
+
+  const objectFor = (p) => {
     const imgs = (p.images || []).filter(Boolean);
-    if (!imgs.length) return `<div class="mrc-media is-mockup">${mockupSvg(p.mockup, p)}</div>`;
-    const [main, alt] = imgs;
-    return `<div class="mrc-media${alt ? ' has-alt' : ''}"><img src="${esc(main)}" alt="${esc(p.name)}" loading="lazy" decoding="async">${alt ? `<img class="mrc-alt" src="${esc(alt)}" alt="" loading="lazy" decoding="async">` : ''}</div>`;
+    if (imgs.length) {
+      const [main, alt] = imgs;
+      return `<div class="mrc-photo${alt ? ' has-alt' : ''}"><img src="${esc(main)}" alt="${esc(p.name)}" decoding="async">${alt ? `<img class="mrc-alt" src="${esc(alt)}" alt="" decoding="async">` : ''}</div>`;
+    }
+    return p.mockup === 'cd' ? cdObject(p) : garmentSvg(p.mockup);
   };
 
   const perSize = (p) => p.link && typeof p.link === 'object';
   const available = (p) => !p.soldOut && (perSize(p) ? Object.values(p.link).some(isUrl) : isUrl(p.link));
 
-  const card = (p, i) => {
+  const sizesHtml = (p, open) => {
     const sizes = p.sizes || [];
+    if (!sizes.length) return '';
     const selectable = perSize(p) && sizes.length > 1;
+    return `<fieldset class="mrc-sizes${selectable ? '' : ' is-static'}"><legend>${selectable ? 'Elige talla' : 'Tallas'}</legend><div>${sizes.map((s) => {
+      const ok = !perSize(p) || isUrl(p.link[s]);
+      return selectable
+        ? `<label><input type="radio" name="talla-${esc(p.id)}" value="${esc(s)}"${ok && open ? '' : ' disabled'}><span>${esc(s)}</span></label>`
+        : `<span>${esc(s)}</span>`;
+    }).join('')}</div></fieldset>`;
+  };
+
+  const buyHtml = (p, open) => {
+    const selectable = perSize(p) && (p.sizes || []).length > 1;
+    const href = open && !selectable ? p.link : '';
+    const state = p.soldOut ? 'Agotado' : 'Próximamente';
+    return open
+      ? `<a class="mrc-button" href="${esc(href || '#')}" target="_blank" rel="noopener"${href ? '' : ' aria-disabled="true"'} data-merch-buy><span>Comprar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>`
+      : `<span class="mrc-button is-disabled" aria-disabled="true"><span>${state}</span></span>`;
+  };
+
+  const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
+  const feature = (p) => {
     const open = available(p);
-    const state = p.soldOut ? 'Agotado' : open ? '' : 'Próximamente';
-    const sizeList = sizes.length
-      ? `<fieldset class="mrc-sizes${selectable ? '' : ' is-static'}"><legend>${selectable ? 'Elige talla' : 'Tallas'}</legend><div>${sizes.map((s) => {
-          const ok = !perSize(p) || isUrl(p.link[s]);
-          return selectable
-            ? `<label><input type="radio" name="talla-${esc(p.id)}" value="${esc(s)}"${ok && open ? '' : ' disabled'}><span>${esc(s)}</span></label>`
-            : `<span>${esc(s)}</span>`;
-        }).join('')}</div></fieldset>`
-      : '';
-    const hint = open && !selectable && sizes.length > 1 ? 'Eliges la talla en el pago' : open && selectable ? 'Elige una talla para comprar' : '';
-    const buyHref = open && !selectable ? p.link : '';
-    return `<article class="mrc-card${open ? '' : ' is-off'}" data-merch-card="${esc(p.id)}" style="--i:${i}">
-      <div class="mrc-frame">
-        <div class="mrc-stage">
-          ${p.sample ? '<span class="mrc-sample">Ejemplo</span>' : ''}
-          ${media(p)}
-          <i class="mrc-sheen" aria-hidden="true"></i>
+    const edition = (p.specs || []).find(([k]) => /tirada/i.test(k));
+    return `<article class="mrc-feat${open ? '' : ' is-off'}" data-merch-card="${esc(p.id)}">
+      <div class="mrc-box" data-merch-tilt>
+        <div class="mrc-box-in">
+          ${p.cover ? `<div class="mrc-ambient" style="background-image:url('${esc(p.cover)}')" aria-hidden="true"></div>` : ''}
+          <i class="mrc-grid-floor" aria-hidden="true"></i>
+          <i class="mrc-corner is-tl" aria-hidden="true"></i><i class="mrc-corner is-tr" aria-hidden="true"></i><i class="mrc-corner is-bl" aria-hidden="true"></i><i class="mrc-corner is-br" aria-hidden="true"></i>
+          <span class="mrc-label is-tl">Nº 01 — ${esc((p.specs || [])[0]?.[1] || p.name)}</span>
+          <span class="mrc-label is-tr"><img src="${STAR}" alt="" width="14" height="14">MAYDEN</span>
+          <span class="mrc-label is-bl">${esc(p.title || p.name)}</span>
+          ${edition ? `<span class="mrc-label is-br">${esc(edition[1])}</span>` : ''}
+          <div class="mrc-object">${objectFor(p)}</div>
+          <i class="mrc-floor" aria-hidden="true"></i>
+          <i class="mrc-scan" aria-hidden="true"></i>
         </div>
-        <div class="mrc-info">
-          <div class="mrc-head"><h3>${esc(p.name)}</h3><p class="mrc-price">${price(p.price)}</p></div>
-          ${p.description ? `<p class="mrc-desc">${esc(p.description)}</p>` : ''}
-          ${sizeList}
-          <div class="mrc-buy">
-            ${open
-              ? `<a class="mrc-button" href="${esc(buyHref || '#')}" target="_blank" rel="noopener"${buyHref ? '' : ' aria-disabled="true"'} data-merch-buy><span>Comprar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>`
-              : `<span class="mrc-button is-disabled" aria-disabled="true"><span>${state}</span></span>`}
-            <p class="mrc-hint" data-merch-hint aria-live="polite">${hint}</p>
-          </div>
+      </div>
+      <div class="mrc-panel">
+        <p class="mrc-kicker"><i class="mrc-led${open ? '' : ' is-off'}" aria-hidden="true"></i>Drop 01 · ${open ? 'Ya disponible' : p.soldOut ? 'Agotado' : 'Próximamente'}</p>
+        <h3 class="mrc-title">${esc(p.title || p.name)}</h3>
+        ${p.subtitle ? `<p class="mrc-sub">${esc(p.subtitle)}</p>` : ''}
+        ${p.description ? `<p class="mrc-desc">${esc(p.description)}</p>` : ''}
+        ${p.specs?.length ? `<dl class="mrc-specs">${p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${sizesHtml(p, open)}
+        <div class="mrc-checkout">
+          <div class="mrc-price-row"><p class="mrc-price">${price(p.price)}</p><p class="mrc-price-note">IVA incluido${p.shipping ? `<br>+ ${price(p.shipping)} de envío` : ''}</p></div>
+          ${buyHtml(p, open)}
+          <p class="mrc-hint" data-merch-hint aria-live="polite"></p>
+          <p class="mrc-secure">${lockIcon}<span>Pago seguro con Stripe · Tarjeta, Apple Pay y Google Pay. MAYDEN nunca ve los datos de tu tarjeta.</span></p>
         </div>
       </div>
     </article>`;
   };
 
-  grid.innerHTML = MERCH_PRODUCTS.map(card).join('');
+  const tile = (item, i, isTeaser) => {
+    const open = !isTeaser && available(item);
+    return `<article class="mrc-tile${isTeaser ? ' is-teaser' : ''}"${isTeaser ? '' : ` data-merch-card="${esc(item.id)}"`}>
+      <div class="mrc-tile-box"><span class="mrc-label is-tl">Nº ${pad(i)}</span>${objectFor(item)}${isTeaser ? '<span class="mrc-soon">Próximamente</span>' : ''}</div>
+      <div class="mrc-tile-info"><h4>${esc(item.name)}</h4>${isTeaser ? '<p>En diseño</p>' : `<p class="mrc-tile-price">${price(item.price)}</p>`}</div>
+      ${isTeaser ? '' : `${sizesHtml(item, open)}${buyHtml(item, open)}<p class="mrc-hint" data-merch-hint aria-live="polite"></p>`}
+    </article>`;
+  };
+
+  const [main, ...rest] = MERCH_PRODUCTS;
+  if (main) featureEl.innerHTML = feature(main);
+  const shelfItems = [...rest.map((p, i) => tile(p, i + 2, false)), ...MERCH_TEASERS.map((t, i) => tile(t, rest.length + i + 2, true))];
+  if (shelfItems.length) {
+    shelfEl.innerHTML = `<div class="mrc-shelf-head"><h4>Próximamente en la tienda</h4><span class="title-rule" aria-hidden="true"></span></div><div class="mrc-shelf-row">${shelfItems.join('')}</div>`;
+  } else shelfEl.remove();
 
   // Talla → enlace de Stripe de esa talla
-  grid.addEventListener('change', (event) => {
+  root.addEventListener('change', (event) => {
     const input = event.target.closest('input[type=radio]');
     if (!input) return;
     const el = input.closest('[data-merch-card]');
@@ -112,31 +166,27 @@ const MERCH_PRODUCTS = [
     btn.removeAttribute('aria-disabled');
     el.querySelector('[data-merch-hint]').textContent = `Talla ${input.value} · pago seguro con Stripe`;
   });
-  grid.addEventListener('click', (event) => {
+  root.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-merch-buy][aria-disabled]');
     if (!btn) return;
     event.preventDefault();
     const card = btn.closest('[data-merch-card]');
-    const hint = card.querySelector('[data-merch-hint]');
-    hint.textContent = 'Primero elige una talla';
-    card.querySelector('.mrc-sizes')?.classList.remove('is-nudge');
+    card.querySelector('[data-merch-hint]').textContent = 'Primero elige una talla';
+    const sizes = card.querySelector('.mrc-sizes');
+    sizes?.classList.remove('is-nudge');
     void card.offsetWidth;
-    card.querySelector('.mrc-sizes')?.classList.add('is-nudge');
+    sizes?.classList.add('is-nudge');
   });
 
-  // Inclinación suave del escaparate con el puntero
-  if (!reduced && matchMedia('(hover: hover)').matches) {
-    grid.addEventListener('pointermove', (event) => {
-      const stage = event.target.closest('.mrc-stage');
-      if (!stage) return;
-      const r = stage.getBoundingClientRect();
-      stage.style.setProperty('--mx', ((event.clientX - r.left) / r.width).toFixed(3));
-      stage.style.setProperty('--my', ((event.clientY - r.top) / r.height).toFixed(3));
+  // Vitrina: el objeto sigue al puntero en 3D
+  const box = root.querySelector('[data-merch-tilt]');
+  if (box && !reduced && matchMedia('(hover: hover)').matches) {
+    box.addEventListener('pointermove', (event) => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty('--mx', ((event.clientX - r.left) / r.width).toFixed(3));
+      box.style.setProperty('--my', ((event.clientY - r.top) / r.height).toFixed(3));
     });
-    grid.addEventListener('pointerout', (event) => {
-      const stage = event.target.closest('.mrc-stage');
-      if (stage && !stage.contains(event.relatedTarget)) { stage.style.removeProperty('--mx'); stage.style.removeProperty('--my'); }
-    });
+    box.addEventListener('pointerleave', () => { box.style.removeProperty('--mx'); box.style.removeProperty('--my'); });
   }
 
   // Vuelta desde Stripe (?pedido=ok): aviso de gracias en la sección Merch
@@ -153,7 +203,8 @@ const MERCH_PRODUCTS = [
   }
 
   // Entrada escalonada
-  const items = [root.querySelector('.mrc-intro'), ...grid.children, root.querySelector('.mrc-trust')].filter(Boolean);
+  const items = [root.querySelector('.mrc-box'), root.querySelector('.mrc-panel'), ...root.querySelectorAll('.mrc-tile')].filter(Boolean);
+  items.forEach((el, i) => el.style.setProperty('--i', i));
   if (!reduced && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
