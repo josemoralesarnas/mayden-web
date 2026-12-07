@@ -4,7 +4,7 @@
   if (!root) return;
   const EMAIL = 'mayden.prod@gmail.com';
   // Clave pública de Web3Forms (web3forms.com). Sin clave se usa FormSubmit como alternativa
-  const WEB3FORMS_KEY = '';
+  const WEB3FORMS_KEY = '3275a77f-a37b-4b06-9047-0680cc832d84';
   const ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : `https://formsubmit.co/ajax/${EMAIL}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
