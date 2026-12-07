@@ -95,7 +95,7 @@
 .mrc-shelf-head{display:flex;align-items:center;gap:18px;margin-bottom:28px}
 .mrc-shelf-head h4{margin:0;color:#dfe6ee;font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
 .mrc-shelf-head .title-rule{flex:1}
-.mrc-shelf-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(14px,2vw,24px)}
+.mrc-shelf-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),300px));gap:clamp(14px,2vw,24px)}
 .mrc-tile{display:grid;gap:12px;min-width:0}
 .mrc-tile-box{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid #dce5f22e;border-radius:4px;background:radial-gradient(70% 60% at 50% 42%,#1b222e 0%,#0b0f15 70%);overflow:hidden;transition:border-color .3s}
 .mrc-tile-box .mrc-label.is-tl{left:12px;top:12px;font-size:8px}

@@ -25,7 +25,7 @@ const MERCH_PRODUCTS = [
     description: 'Electropop e hyperpop con coros ominosos y nostalgia de los 2000. El universo de YōKAI, entre Japón y España, ahora en formato físico.',
     price: 8,
     shipping: 5,
-    specs: [['Formato', 'CD en caja'], ['Lanzamiento', '9 ago 2024'], ['Tirada', '8 copias'], ['Envío', 'Correos · España']],
+    specs: [['Formato', 'CD en caja'], ['Lanzamiento', '9 ago 2024'], ['Disponibilidad', 'Quedan pocas unidades'], ['Envío', 'Correos · España']],
     images: [],
     mockup: 'cd',
     cover: 'assets/web/Yokai - cover.webp',
@@ -34,9 +34,8 @@ const MERCH_PRODUCTS = [
   },
 ];
 const MERCH_TEASERS = [
-  { mockup: 'tee', name: 'Camiseta' },
-  { mockup: 'hoodie', name: 'Sudadera 冥伝' },
-  { mockup: 'tote', name: 'Tote bag' },
+  { mockup: 'tee-jp', name: 'Camiseta 冥伝' },
+  { mockup: 'pendant', name: 'Colgante estrella' },
 ];
 
 (() => {
@@ -58,6 +57,8 @@ const MERCH_TEASERS = [
   const garments = {
     tee: `<path ${garment} d="M72 24q28 14 56 0l42 18 20 42-30 13-9-17v122H49V80l-9 17-30-13 20-42z"/><path ${seams} d="M72 24q28 26 56 0"/><image href="${STAR}" x="78" y="62" width="44" height="44"/>`,
     hoodie: `<path ${garment} d="M66 38 42 46q-18 8-22 36L12 186l24 4 14-88v104h100V102l14 88 24-4-8-104q-4-28-22-36l-24-8z"/><path ${garment} d="M66 38q-2-32 34-32t34 32q-14 20-34 20T66 38z"/><path ${seams} d="M66 38q34 34 68 0M92 56l-2 30M108 56l2 30M68 150h64l8 40H60z"/><text x="100" y="128" text-anchor="middle" font-size="26" font-weight="900" fill="url(#mrc-chrome)" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">冥伝</text>`,
+    'tee-jp': `<path ${garment} d="M72 24q28 14 56 0l42 18 20 42-30 13-9-17v122H49V80l-9 17-30-13 20-42z"/><path ${seams} d="M72 24q28 26 56 0"/><text x="100" y="110" text-anchor="middle" font-size="34" font-weight="900" fill="url(#mrc-chrome)" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">冥伝</text><text x="100" y="128" text-anchor="middle" font-size="7" font-weight="700" letter-spacing="3" fill="#aeb8c5" font-family="monospace">MAYDEN</text>`,
+    pendant: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="2.4" stroke-dasharray="4 2.5" stroke-linecap="round" d="M40 18q60 120 60 120M160 18q-60 120-60 120"/><circle cx="100" cy="140" r="5" fill="none" stroke="url(#mrc-chrome)" stroke-width="3"/><image href="${STAR}" x="62" y="142" width="76" height="76"/>`,
     tote: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="7" stroke-linecap="round" d="M72 76q0-56 28-56t28 56"/><path fill="#cfc9bb" stroke="#ffffff70" stroke-width="1.4" d="M38 72h124l8 134H30z"/><image href="${STAR}" x="70" y="104" width="60" height="60"/>`,
   };
   const garmentSvg = (type) => `<svg class="mrc-garment" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="mrc-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252b35"/><stop offset=".55" stop-color="#11151b"/><stop offset="1" stop-color="#1b2029"/></linearGradient><linearGradient id="mrc-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb8c5"/><stop offset=".55" stop-color="#6f7a88"/><stop offset="1" stop-color="#e8edf2"/></linearGradient></defs>${garments[type] || garments.tee}</svg>`;
@@ -105,7 +106,7 @@ const MERCH_TEASERS = [
 
   const feature = (p) => {
     const open = available(p);
-    const edition = (p.specs || []).find(([k]) => /tirada/i.test(k));
+    const edition = (p.specs || []).find(([k]) => /tirada|disponib/i.test(k));
     return `<article class="mrc-feat${open ? '' : ' is-off'}" data-merch-card="${esc(p.id)}">
       <div class="mrc-box" data-merch-tilt>
         <div class="mrc-box-in">
