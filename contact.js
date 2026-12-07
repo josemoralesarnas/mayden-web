@@ -3,7 +3,9 @@
   const root = document.querySelector('[data-cnt]');
   if (!root) return;
   const EMAIL = 'mayden.prod@gmail.com';
-  const ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
+  // Clave pública de Web3Forms (web3forms.com). Sin clave se usa FormSubmit como alternativa
+  const WEB3FORMS_KEY = '';
+  const ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : `https://formsubmit.co/ajax/${EMAIL}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Copiar email
@@ -115,15 +117,12 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
+          ...(WEB3FORMS_KEY ? { access_key: WEB3FORMS_KEY, from_name: 'Web MAYDEN', botcheck: '' } : { _replyto: data.email, _template: 'table', _captcha: 'false', _honey: '' }),
           Nombre: data.name,
           email: data.email,
           Motivo: data.motivo,
           Mensaje: data.message,
-          _subject: `[${data.motivo}] Nuevo mensaje de ${data.name} · web MAYDEN`,
-          _replyto: data.email,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: '',
+          [WEB3FORMS_KEY ? 'subject' : '_subject']: `[${data.motivo}] Nuevo mensaje de ${data.name} · web MAYDEN`,
         }),
         signal: controller.signal,
       });
