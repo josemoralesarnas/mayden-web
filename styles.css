@@ -1604,3 +1604,9 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-platform-grid a:before{flex-basis:24px;width:24px;height:24px;border-radius:7px}
 .project-platform-grid a span{font-size:10.5px}
 .project-platform-grid a i:before{font-size:12px}}
+/* Luz de estudio fija en el borde: mismo anillo cromado en los tres discos, sin cambios por hover */
+:root{--studio-rim:conic-gradient(from 4deg,#8a95a3 0deg,#5b6677 28deg,#3e4856 62deg,#8e99a7 104deg,#e9eef3 126deg,#fff 136deg,#dfe5ec 146deg,#7c8796 172deg,#4f5a69 205deg,#6c7786 238deg,#b9c2cc 270deg,#f2f5f8 296deg,#fff 308deg,#eef2f6 320deg,#a3adb9 340deg,#8a95a3 360deg)}
+.project-disc-link,.project-disc-link:hover{background:var(--studio-rim);filter:none}
+.project-side,.project-side:hover,.project-side--left:hover,.project-side--right:hover{background:var(--studio-rim)!important;filter:none!important}
+.project-disc-link:before,.project-disc-link:hover:before{opacity:.6;filter:blur(.5px);background:radial-gradient(ellipse 42% 30% at 30% 18%,#ffffff2e,#0000 70%),radial-gradient(ellipse 30% 22% at 74% 84%,#ffffff14,#0000 70%);transition:none}
+.project-disc-rim,.project-disc-link:hover .project-disc-rim{border-color:#ffffffa0;box-shadow:inset 0 0 6px #fff3}
