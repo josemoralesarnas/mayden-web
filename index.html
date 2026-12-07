@@ -36,13 +36,15 @@
   <script src="identity.js?v=20261207-identidad" defer></script>
   <link rel="stylesheet" href="contact.css?v=20261207-contacto">
   <script src="contact.js?v=20261207-web3forms" defer></script>
+  <link rel="stylesheet" href="merch.css?v=20261207-merch">
+  <script src="merch.js?v=20261207-merch" defer></script>
 </head>
 <body>
   <header class="header">
     <a class="brand" href="#inicio" aria-label="MAYDEN, inicio"><img class="brand-logo" src="assets/logos/mayden-star.png" alt="" width="40" height="40"><picture class="brand-wordmark"><source srcset="assets/logos/mayden-wordmark.webp" type="image/webp"><img src="assets/logos/mayden-wordmark.png" alt="MAYDEN" width="425" height="160"></picture></a>
     <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav" aria-label="Navegación principal">
-      <a class="active" href="#inicio" aria-current="page">Inicio</a><a href="#videoclips">Videoclips</a><a href="#produccion">Producción</a><a href="#identidad">Identidad</a><a href="#contacto">Contacto</a><a class="nav-external" href="https://madcode.club/" target="_blank" rel="noreferrer">Eventos</a>
+      <a class="active" href="#inicio" aria-current="page">Inicio</a><a href="#videoclips">Videoclips</a><a href="#produccion">Producción</a><a href="#identidad">Identidad</a><a href="#merch">Merch</a><a href="#contacto">Contacto</a><a class="nav-external" href="https://madcode.club/" target="_blank" rel="noreferrer">Eventos</a>
     </nav>
     <div class="socials" aria-label="Redes sociales">
       <a href="https://www.facebook.com/profile.php?id=61561125803049" target="_blank" rel="noreferrer" aria-label="Facebook"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6H14c-4 0-4.9 3-4.9 4.9v2H6.8v4h2.3v9.9h4.9v-9.9h3.3l.4-4H14z"/></svg></a><a href="https://x.com/mayden_wav" target="_blank" rel="noreferrer" aria-label="X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg></a><a href="https://www.instagram.com/mayden.wav/" target="_blank" rel="noreferrer" aria-label="Instagram"><img class="social-logo" src="assets/logos/instagram.svg" alt=""></a><a href="https://www.tiktok.com/@mayden.wav" target="_blank" rel="noreferrer" aria-label="TikTok"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8.1 8.1 0 0 0 4.4 1.3V6.5a4.6 4.6 0 0 1-4.4-4.5z"/></svg></a><a href="https://www.youtube.com/@mayden_wav" target="_blank" rel="noreferrer" aria-label="YouTube"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg></a>
@@ -262,6 +264,26 @@
           </div>
         </div>
         <blockquote class="idn-quote"><span class="idn-quote-mark" aria-hidden="true">“</span>Porque MAYDEN no es solo un nombre. Es una parte de mi historia: lo que fui, lo que superé y la libertad de ser quien siempre he sido.</blockquote>
+      </div>
+    </section>
+
+    <section class="merch section site-view" id="merch" data-route="merch" hidden>
+      <div class="section-title"><h2>MERCH</h2><span class="title-rule"></span></div>
+      <div class="mrc" data-merch>
+        <div class="mrc-intro">
+          <div>
+            <p class="mrc-kicker"><i class="mrc-led" aria-hidden="true"></i>Drop 01 · Próximamente</p>
+            <h3>MAYDEN.STORE</h3>
+            <p class="mrc-lead">Merch oficial de MAYDEN, en tiradas cortas. Elige tu pieza y paga de forma segura con Stripe.</p>
+          </div>
+          <ul class="mrc-pills">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Pago seguro con Stripe</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Tarjeta · Apple Pay · Google Pay</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.9L22 9.3l-5.8 4.6 2 7.1L12 17l-6.2 4 2-7.1L2 9.3l7.4-.4z"/></svg>Edición limitada</li>
+          </ul>
+        </div>
+        <div class="mrc-grid" data-merch-grid></div>
+        <p class="mrc-trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>El pago se hace en la página segura de Stripe. MAYDEN nunca ve ni guarda los datos de tu tarjeta.</span></p>
       </div>
     </section>
 
