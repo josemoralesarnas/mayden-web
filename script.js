@@ -417,30 +417,54 @@ if (interactiveDisc && projectStage) {
     renderProject(activeProject + direction, direction);
     window.setTimeout(() => { wheelLocked = false; }, 520);
   }, { passive: false });
+  // Deslizar en móvil: el disco sigue al dedo, sale por el lado y entra el siguiente.
+  let dragX = 0;
+  const setDrag = (x, animate) => {
+    dragX = x;
+    interactiveDisc.classList.toggle('is-dragging', !animate);
+    interactiveDisc.style.setProperty('--drag-x', `${x.toFixed(1)}px`);
+  };
   projectStage.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1) return;
+    if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
     touchSwiping = false;
   }, { passive: true });
   projectStage.addEventListener('touchmove', (event) => {
-    if (event.touches.length !== 1) return;
+    if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
     const deltaX = event.touches[0].clientX - touchStartX;
     const deltaY = event.touches[0].clientY - touchStartY;
-    if (Math.abs(deltaX) < 10 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    if (!touchSwiping && (Math.abs(deltaX) < 10 || Math.abs(deltaX) <= Math.abs(deltaY))) return;
     touchSwiping = true;
     event.preventDefault();
+    setDrag(deltaX * 0.85, false);
   }, { passive: false });
-  projectStage.addEventListener('touchend', (event) => {
-    if (!touchSwiping) return;
-    const deltaX = event.changedTouches[0].clientX - touchStartX;
+  const endSwipe = (deltaX) => {
     if (Math.abs(deltaX) >= 48) {
       const direction = deltaX < 0 ? 1 : -1;
-      renderProject(activeProject + direction, direction);
+      setDrag(-direction * window.innerWidth * 0.55, true);
+      const nextEntry = projectEntries[(activeProject + direction + projectEntries.length) % projectEntries.length];
+      const nextArt = new Image();
+      nextArt.src = nextEntry.image;
+      const artReady = nextArt.decode ? nextArt.decode().catch(() => {}) : Promise.resolve();
+      const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
+      Promise.all([wait(170), Promise.race([artReady, wait(450)])]).then(() => {
+        interactiveDisc.classList.add('is-dragging');
+        interactiveDisc.style.setProperty('--drag-x', '0px');
+        dragX = 0;
+        renderProject(activeProject + direction, direction);
+        window.requestAnimationFrame(() => interactiveDisc.classList.remove('is-dragging'));
+      });
+    } else {
+      setDrag(0, true);
     }
+  };
+  projectStage.addEventListener('touchend', (event) => {
+    if (!touchSwiping) return;
     touchSwiping = false;
+    endSwipe(event.changedTouches[0].clientX - touchStartX);
   }, { passive: true });
-  projectStage.addEventListener('touchcancel', () => { touchSwiping = false; }, { passive: true });
+  projectStage.addEventListener('touchcancel', () => { if (touchSwiping) { touchSwiping = false; setDrag(0, true); } }, { passive: true });
 
   trackDiscPointer(interactiveDisc, { translate: true });
 }

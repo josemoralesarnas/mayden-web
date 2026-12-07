@@ -1559,3 +1559,9 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 @keyframes disc-float{0%,to{translate:0 0}50%{translate:0 -9px}}
 .project-disc-link{box-shadow:0 38px 60px -18px #000d,0 14px 24px #0008,inset 0 0 0 1px #ffffffb3}
 @media (prefers-reduced-motion:reduce){.disc-sheen,.hero .project-disc-stage,.project-disc-link.is-audio-playing .disc-sheen{animation:none}}
+/* Deslizar entre discos en móvil: arrastre con el dedo y salida suave */
+.project-disc-link{translate:var(--drag-x,0px) 0;rotate:calc(var(--drag-x,0px) / 26px * 1deg);transition-property:transform,filter,box-shadow,translate,rotate}
+.project-disc-link:not(.is-dragging){transition:transform .82s cubic-bezier(.18,.82,.22,1),filter .4s,box-shadow .65s,translate .17s cubic-bezier(.4,0,.6,1),rotate .17s cubic-bezier(.4,0,.6,1)}
+.project-disc-link.is-dragging{transition:transform .82s cubic-bezier(.18,.82,.22,1),filter .4s,box-shadow .65s}
+@media (max-width:760px){.project-disc-link.is-changing{animation-duration:.62s}
+.project-disc-link:not(.is-dragging){transition:transform .7s cubic-bezier(.22,.8,.24,1),filter .4s,box-shadow .5s,translate .17s cubic-bezier(.4,0,.6,1),rotate .17s cubic-bezier(.4,0,.6,1)}}
