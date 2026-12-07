@@ -1565,3 +1565,6 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .project-disc-link.is-dragging{transition:transform .82s cubic-bezier(.18,.82,.22,1),filter .4s,box-shadow .65s}
 @media (max-width:760px){.project-disc-link.is-changing{animation-duration:.62s}
 .project-disc-link:not(.is-dragging){transition:transform .7s cubic-bezier(.22,.8,.24,1),filter .4s,box-shadow .5s,translate .17s cubic-bezier(.4,0,.6,1),rotate .17s cubic-bezier(.4,0,.6,1)}}
+/* Agujero central siempre visible: sin transform propio (Safari lo perdía al ordenar capas en 3D) */
+.project-disc-rotor{isolation:isolate}
+.project-disc-hole{width:9%;height:auto;margin:-4.5% 0 0 -4.5%;top:50%;left:50%;transform:none!important}
