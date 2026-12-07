@@ -366,6 +366,16 @@ window.addEventListener('resize', () => {
 });
 
 const projectStage = document.querySelector('.project-disc-stage');
+// Canto del disco: capas apiladas detrás de la cara para que tenga grosor real en 3D.
+document.querySelectorAll('.project-disc-link, .project-side').forEach((disc) => {
+  for (let i = 8; i >= 1; i -= 1) {
+    const edge = document.createElement('span');
+    edge.className = 'disc-edge';
+    edge.setAttribute('aria-hidden', 'true');
+    edge.style.setProperty('--i', i);
+    disc.prepend(edge);
+  }
+});
 const interactiveDisc = document.querySelector('.project-disc-link');
 const trackDiscPointer = (disc, { translate = false } = {}) => {
   // Inclinación con muelle: los valores se acercan poco a poco al objetivo, así entrar, salir y
@@ -431,8 +441,8 @@ const trackDiscPointer = (disc, { translate = false } = {}) => {
     bounds ||= disc.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
     const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-    target.tx = (.5 - y) * 9;
-    target.ty = (x - .5) * 13;
+    target.tx = (.5 - y) * 14;
+    target.ty = (x - .5) * 20;
     if (translate) { target.hx = (x - .5) * 14; target.hy = (y - .5) * -10; }
     disc.classList.add('is-tracking');
     run();
