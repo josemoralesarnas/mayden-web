@@ -1578,3 +1578,10 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .disc-sheen--side{opacity:.32}
 .disc-grooves{opacity:.32}
 .hero.project-details-open .project-disc-link,.hero.project-details-open .project-disc-link:hover:not(.is-in-tray):not(.is-changing){transform:perspective(1600px) translate(0) rotateZ(0) rotateY(0) rotateX(0) scale(.96)}
+/* Cambio de disco: los fotogramas usan la misma lista de transformaciones que el reposo (incluida la escala del hover), así termina exactamente donde lo deja el ratón */
+@keyframes whole-disc-from-right{0%{transform:perspective(1600px) translate(230px,14px) rotateZ(8deg) rotateY(-28deg) rotateX(5deg) scale(.84)}
+62%{transform:perspective(1600px) translate(calc(var(--hover-x,0px) - 12px),calc(var(--hover-y,0px) - 3px)) rotateZ(-1deg) rotateY(calc(-12deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg))) scale(calc(var(--hover-scale,1) * 1.02))}
+to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg))) scale(var(--hover-scale,1))}}
+@keyframes whole-disc-from-left{0%{transform:perspective(1600px) translate(-230px,14px) rotateZ(-8deg) rotateY(-2deg) rotateX(5deg) scale(.84)}
+62%{transform:perspective(1600px) translate(calc(var(--hover-x,0px) + 12px),calc(var(--hover-y,0px) - 3px)) rotateZ(-7deg) rotateY(calc(-18deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg))) scale(calc(var(--hover-scale,1) * 1.02))}
+to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg))) scale(var(--hover-scale,1))}}
