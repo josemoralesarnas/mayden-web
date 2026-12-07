@@ -19,8 +19,8 @@ const MERCH_PRODUCTS = [
   {
     id: 'cd-yokai',
     name: 'YōKAI · CD',
-    description: 'El álbum YōKAI (2024) en CD. Envío por Correos a toda España.',
-    price: 7,
+    description: 'El álbum YōKAI (2024) en CD. Envío por Correos a toda España (5 €).',
+    price: 8,
     images: [],
     mockup: 'cd',
     cover: 'assets/web/Yokai - cover.webp',
