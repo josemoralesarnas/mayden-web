@@ -1668,3 +1668,12 @@ html[data-route-dir=back]::view-transition-new(root){animation-duration:.8s}
 .project-disc-link{rotate:none}
 .project-disc-stage.is-swiping .project-disc-link .disc-sheen{animation-play-state:paused}
 .hero:not(.project-details-open) .project-disc-stage.has-gyro:not(.gyro-hold):not(.is-swiping) .project-disc-link:not(.is-changing),.hero:not(.project-details-open) .project-disc-stage.has-gyro:not(.gyro-hold):not(.is-swiping) .project-side:not(.is-entering):not(.is-exiting){transition:transform .12s linear,filter .3s,opacity .3s!important}
+/* Gravedad cero: cada disco flota por su cuenta (variables por disco desde JS) */
+.hero .project-disc-stage{animation:none}
+.project-disc-link,.project-side{translate:calc(var(--drag-x,0px) + var(--fx,0px)) var(--fy,0px);rotate:var(--fr,0deg)}
+.project-disc-link:not(.is-dragging):not(.is-tracking){transition:transform .75s cubic-bezier(.2,.8,.22,1),filter .4s,box-shadow .5s}
+.project-disc-link.is-tracking:not(.is-changing){transition:filter .4s,box-shadow .65s!important}
+.project-side{transition:transform .95s cubic-bezier(.18,.82,.22,1),filter .3s,opacity .3s!important}
+@keyframes side-disc-slide-left{0%{translate:calc(110px + var(--fx,0px)) var(--fy,0px)}to{translate:var(--fx,0px) var(--fy,0px)}}
+@keyframes side-disc-slide-right{0%{translate:calc(-110px + var(--fx,0px)) var(--fy,0px)}to{translate:var(--fx,0px) var(--fy,0px)}}
+.project-disc-stage.is-grabbing,.project-disc-stage.is-grabbing *{cursor:grabbing!important}
