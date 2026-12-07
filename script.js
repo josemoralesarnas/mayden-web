@@ -464,22 +464,9 @@ const trackDiscPointer = (disc, { translate = false } = {}) => {
   disc.addEventListener('click', () => { bounds = null; reset(true); });
 };
 if (interactiveDisc && projectStage) {
-  let wheelLocked = false;
-  let wheelTotal = 0;
   let touchStartX = 0;
   let touchStartY = 0;
   let touchSwiping = false;
-  projectStage.addEventListener('wheel', (event) => {
-    if (document.querySelector('#inicio')?.hidden || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-    event.preventDefault();
-    wheelTotal += event.deltaY;
-    if (Math.abs(wheelTotal) < 38 || wheelLocked) return;
-    const direction = wheelTotal > 0 ? 1 : -1;
-    wheelTotal = 0;
-    wheelLocked = true;
-    renderProject(activeProject + direction, direction);
-    window.setTimeout(() => { wheelLocked = false; }, 520);
-  }, { passive: false });
   // Deslizar en móvil: carrusel continuo e infinito. Los tres discos siguen al dedo 1:1; al pasar
   // medio paso se cambia de disco sin cortar el gesto, así puedes recorrer todos de un tirón. Al
   // soltar, un muelle con la velocidad del dedo lleva al disco más cercano (un golpe rápido salta más).
@@ -500,11 +487,13 @@ if (interactiveDisc && projectStage) {
     renderProject(activeProject + direction, direction, false, false);
     setDrag(dragX + direction * swipeStep);
   };
-  const settle = (velocity) => {
+  const settle = (velocity, forcedSteps = null) => {
     // velocity en px/ms. Destino: el disco más cercano a donde iría con esa inercia.
+    if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+    setSwiping(true);
     const projected = dragX + velocity * 220;
-    let steps = Math.round(-projected / swipeStep);
-    if (steps === 0 && Math.abs(velocity) > 0.45) steps = velocity < 0 ? 1 : -1;
+    let steps = forcedSteps ?? Math.round(-projected / swipeStep);
+    if (forcedSteps == null && steps === 0 && Math.abs(velocity) > 0.45) steps = velocity < 0 ? 1 : -1;
     steps = Math.max(-3, Math.min(3, steps));
     let target = -steps * swipeStep;
     let v = velocity * 1000;
@@ -528,13 +517,94 @@ if (interactiveDisc && projectStage) {
     };
     swipeAnim = window.requestAnimationFrame(tick);
   };
-  projectStage.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
-    if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+  const measureStep = () => {
     const linkRect = interactiveDisc.getBoundingClientRect();
     const sideRect = document.querySelector('.project-side--right')?.getBoundingClientRect();
     const measured = sideRect ? Math.abs((sideRect.left + sideRect.width / 2) - (linkRect.left + linkRect.width / 2)) : 0;
     swipeStep = measured > 80 ? measured : window.innerWidth * 0.6;
+  };
+  const detailsOpen = () => projectHero?.classList.contains('project-details-open');
+  // Escritorio: arrastrar con el ratón funciona igual que el dedo (bucle infinito con inercia).
+  let mouseDrag = null;
+  let suppressClick = false;
+  projectStage.addEventListener('dragstart', (event) => event.preventDefault());
+  projectStage.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || detailsOpen()) return;
+    if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+    measureStep();
+    mouseDrag = { startX: event.clientX - dragX, startY: event.clientY, shift: 0, active: dragX !== 0, id: event.pointerId };
+    samples = [{ x: event.clientX, t: event.timeStamp }];
+    if (mouseDrag.active) setSwiping(true);
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!mouseDrag || event.pointerId !== mouseDrag.id) return;
+    const deltaX = event.clientX - mouseDrag.startX;
+    if (!mouseDrag.active) {
+      if (Math.abs(deltaX) < 6 || Math.abs(deltaX) < Math.abs(event.clientY - mouseDrag.startY)) return;
+      mouseDrag.active = true;
+      setSwiping(true);
+      projectStage.classList.add('is-grabbing');
+    }
+    samples.push({ x: event.clientX, t: event.timeStamp });
+    if (samples.length > 6) samples.shift();
+    setDrag(deltaX + mouseDrag.shift * swipeStep);
+    while (dragX <= -swipeStep * 0.5) { mouseDrag.shift += 1; stepTo(1); }
+    while (dragX >= swipeStep * 0.5) { mouseDrag.shift -= 1; stepTo(-1); }
+  });
+  const releaseVelocity = (now) => {
+    const recent = samples.filter((sample) => now - sample.t < 120);
+    const first = recent[0] || samples[0];
+    const lastSample = samples[samples.length - 1];
+    return first && lastSample && lastSample.t > first.t ? (lastSample.x - first.x) / (lastSample.t - first.t) : 0;
+  };
+  window.addEventListener('pointerup', (event) => {
+    if (!mouseDrag || event.pointerId !== mouseDrag.id) return;
+    const wasActive = mouseDrag.active;
+    mouseDrag = null;
+    projectStage.classList.remove('is-grabbing');
+    if (!wasActive && dragX === 0) return;
+    suppressClick = true;
+    window.setTimeout(() => { suppressClick = false; }, 0);
+    settle(releaseVelocity(event.timeStamp));
+  });
+  projectStage.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  // Rueda y trackpad: el desplazamiento horizontal mueve los discos de forma continua; la rueda
+  // vertical avanza disco a disco con el mismo muelle.
+  let wheelIdle = 0;
+  let wheelTotal = 0;
+  let wheelLock = 0;
+  projectStage.addEventListener('wheel', (event) => {
+    if (document.querySelector('#inicio')?.hidden || detailsOpen() || mouseDrag?.active) return;
+    event.preventDefault();
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const scale = event.deltaMode === 1 ? 32 : 1;
+    if (horizontal) {
+      if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+      if (!projectStage.classList.contains('is-swiping')) { measureStep(); setSwiping(true); }
+      setDrag(dragX - event.deltaX * scale);
+      while (dragX <= -swipeStep * 0.5) stepTo(1);
+      while (dragX >= swipeStep * 0.5) stepTo(-1);
+      window.clearTimeout(wheelIdle);
+      wheelIdle = window.setTimeout(() => settle(0), 140);
+      return;
+    }
+    wheelTotal += event.deltaY * scale;
+    if (Math.abs(wheelTotal) < 38 || event.timeStamp < wheelLock) return;
+    const direction = wheelTotal > 0 ? 1 : -1;
+    wheelTotal = 0;
+    wheelLock = event.timeStamp + 260;
+    measureStep();
+    settle(0, direction + Math.round(-dragX / swipeStep));
+  }, { passive: false });
+  projectStage.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
+    if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+    measureStep();
     touchStartX = event.touches[0].clientX - dragX;
     touchStartY = event.touches[0].clientY;
     swipeShift = 0;
@@ -574,6 +644,39 @@ if (interactiveDisc && projectStage) {
 document.querySelectorAll('.project-side').forEach((disc) => {
   trackDiscPointer(disc);
 });
+
+// Gravedad cero: cada disco flota por su cuenta, con su propio ritmo, deriva y balanceo
+// (suma de senos con periodos distintos, así nunca se repite igual ni van sincronizados).
+(() => {
+  const discs = [
+    { el: document.querySelector('.project-side--left'), seed: 1.7, amp: 1.15 },
+    { el: document.querySelector('.project-disc-link'), seed: 4.2, amp: 1 },
+    { el: document.querySelector('.project-side--right'), seed: 7.9, amp: 1.25 }
+  ].filter((disc) => disc.el);
+  const hero = document.querySelector('#inicio');
+  if (!discs.length || !hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const wave = (t, seed, a, b) => Math.sin(t / a + seed) * 0.62 + Math.sin(t / b + seed * 2.3) * 0.38;
+  let frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (hero.hidden || document.hidden) return;
+    const t = now / 1000;
+    discs.forEach(({ el, seed, amp }) => {
+      el.style.setProperty('--fx', `${(wave(t, seed, 2.9, 1.9) * 6 * amp).toFixed(2)}px`);
+      el.style.setProperty('--fy', `${(wave(t, seed + 1, 2.3, 1.45) * 10 * amp).toFixed(2)}px`);
+      el.style.setProperty('--fr', `${(wave(t, seed + 2, 3.7, 2.4) * 2.2 * amp).toFixed(3)}deg`);
+      el.style.setProperty('--idle-y', `${(wave(t, seed + 3, 3.1, 2.05) * 5 * amp).toFixed(3)}deg`);
+      el.style.setProperty('--idle-x', `${(wave(t, seed + 4, 2.6, 1.7) * 3 * amp).toFixed(3)}deg`);
+    });
+    frame = window.requestAnimationFrame(tick);
+  };
+  const start = () => { if (!frame && !hero.hidden && !document.hidden) frame = window.requestAnimationFrame(tick); };
+  document.addEventListener('visibilitychange', start);
+  window.addEventListener('hashchange', start);
+  window.addEventListener('popstate', start);
+  new MutationObserver(start).observe(hero, { attributes: true, attributeFilter: ['hidden'] });
+  start();
+})();
 
 // Móvil: los discos se inclinan y giran con el sensor de movimiento. En iPhone el permiso se pide
 // con el primer toque en los discos; si se rechaza, todo sigue igual sin sensor.
