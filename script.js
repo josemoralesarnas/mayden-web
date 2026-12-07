@@ -362,43 +362,64 @@ window.addEventListener('resize', () => {
 const projectStage = document.querySelector('.project-disc-stage');
 const interactiveDisc = document.querySelector('.project-disc-link');
 const trackDiscPointer = (disc, { translate = false } = {}) => {
-  let pointerBounds = null;
-  let pendingPointer = null;
-  let pointerFrame = 0;
+  // Inclinación con muelle: los valores se acercan poco a poco al objetivo, así entrar, salir y
+  // volver a entrar nunca corta la animación (siempre parte de donde está).
+  const current = { tx: 0, ty: 0, hx: 0, hy: 0, s: 1 };
+  const target = { tx: 0, ty: 0, hx: 0, hy: 0, s: 1 };
+  let bounds = null;
+  let frame = 0;
+  const write = () => {
+    disc.style.setProperty('--tilt-x', `${current.tx.toFixed(3)}deg`);
+    disc.style.setProperty('--tilt-y', `${current.ty.toFixed(3)}deg`);
+    if (translate) {
+      disc.style.setProperty('--hover-x', `${current.hx.toFixed(2)}px`);
+      disc.style.setProperty('--hover-y', `${current.hy.toFixed(2)}px`);
+      disc.style.setProperty('--hover-scale', current.s.toFixed(4));
+    }
+  };
+  const step = () => {
+    frame = 0;
+    let moving = false;
+    Object.keys(current).forEach((key) => {
+      const delta = target[key] - current[key];
+      if (Math.abs(delta) > (key === 's' ? 0.0004 : 0.01)) { current[key] += delta * 0.12; moving = true; } else current[key] = target[key];
+    });
+    write();
+    if (moving) frame = window.requestAnimationFrame(step);
+    else if (!disc.matches(':hover')) disc.classList.remove('is-tracking');
+  };
+  const run = () => { if (!frame) frame = window.requestAnimationFrame(step); };
+  const reset = (instant = false) => {
+    Object.assign(target, { tx: 0, ty: 0, hx: 0, hy: 0, s: 1 });
+    if (instant) {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      Object.assign(current, target);
+      write();
+      disc.classList.remove('is-tracking');
+    } else run();
+  };
+  const detailsOpen = () => document.querySelector('#inicio')?.classList.contains('project-details-open');
   disc.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') pointerBounds = disc.getBoundingClientRect();
+    if (event.pointerType === 'touch' || detailsOpen()) return;
+    bounds = disc.getBoundingClientRect();
+    disc.classList.add('is-tracking');
+    target.s = translate ? 1.035 : 1;
+    run();
   });
   disc.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') return;
-    pendingPointer = event;
-    if (pointerFrame) return;
-    pointerFrame = window.requestAnimationFrame(() => {
-      pointerFrame = 0;
-      if (!pendingPointer) return;
-      pointerBounds ||= disc.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (pendingPointer.clientX - pointerBounds.left) / pointerBounds.width));
-      const y = Math.max(0, Math.min(1, (pendingPointer.clientY - pointerBounds.top) / pointerBounds.height));
-      disc.style.setProperty('--tilt-x', `${((.5 - y) * 9).toFixed(2)}deg`);
-      disc.style.setProperty('--tilt-y', `${((x - .5) * 13).toFixed(2)}deg`);
-      if (translate) {
-        disc.style.setProperty('--hover-x', `${((x - .5) * 14).toFixed(1)}px`);
-        disc.style.setProperty('--hover-y', `${((y - .5) * -10).toFixed(1)}px`);
-      }
-      pendingPointer = null;
-    });
+    if (event.pointerType === 'touch' || detailsOpen()) return;
+    bounds ||= disc.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+    target.tx = (.5 - y) * 9;
+    target.ty = (x - .5) * 13;
+    if (translate) { target.hx = (x - .5) * 14; target.hy = (y - .5) * -10; }
+    disc.classList.add('is-tracking');
+    run();
   });
-  disc.addEventListener('pointerleave', () => {
-    if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
-    pointerFrame = 0;
-    pendingPointer = null;
-    pointerBounds = null;
-    disc.style.setProperty('--tilt-x', '0deg');
-    disc.style.setProperty('--tilt-y', '0deg');
-    if (translate) {
-      disc.style.setProperty('--hover-x', '0px');
-      disc.style.setProperty('--hover-y', '0px');
-    }
-  });
+  disc.addEventListener('pointerleave', () => { bounds = null; reset(); });
+  disc.addEventListener('click', () => { bounds = null; reset(true); });
 };
 if (interactiveDisc && projectStage) {
   let wheelLocked = false;

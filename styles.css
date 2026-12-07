@@ -1548,7 +1548,7 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 @property --sheen-drift{syntax:"<angle>";inherits:true;initial-value:0deg}
 .disc-grooves,.disc-sheen,.disc-hub{pointer-events:none;border-radius:50%;position:absolute;top:0;bottom:0;left:0;right:0}
 .disc-grooves{z-index:2;opacity:.5;mix-blend-mode:overlay;background:repeating-radial-gradient(circle,#fff0 0 1.6px,#ffffff14 1.9px 2.2px,#0000 2.5px 3.4px);-webkit-mask:radial-gradient(circle,#0000 0 21%,#000 23% 97%,#0000 98%);mask:radial-gradient(circle,#0000 0 21%,#000 23% 97%,#0000 98%)}
-.disc-sheen{z-index:3;--sheen-a:calc(var(--tilt-y,0deg) * 9 + var(--tilt-x,0deg) * 6 + var(--sheen-drift));mix-blend-mode:screen;opacity:.42;background:conic-gradient(from calc(20deg + var(--sheen-a)),#0000 0deg,#ff4fd855 18deg,#ffe06655 32deg,#6dffb755 46deg,#59c8ff66 60deg,#b68cff55 74deg,#0000 92deg,#0000 180deg,#ff4fd855 198deg,#ffe06655 212deg,#6dffb755 226deg,#59c8ff66 240deg,#b68cff55 254deg,#0000 272deg),linear-gradient(calc(120deg + var(--sheen-a)),#0000 38%,#ffffff3d 47%,#fff9 50%,#ffffff3d 53%,#0000 62%);-webkit-mask:radial-gradient(circle,#0000 0 19%,#000 24% 92%,#0000 99%);mask:radial-gradient(circle,#0000 0 19%,#000 24% 92%,#0000 99%);animation:16s ease-in-out infinite alternate disc-sheen-drift}
+.disc-sheen{z-index:3;--sheen-a:calc(var(--tilt-y,0deg) * 6 + var(--tilt-x,0deg) * 4 + var(--sheen-drift));mix-blend-mode:screen;opacity:.5;background:radial-gradient(120% 70% at calc(30% + var(--tilt-y,0deg) * 2.2) calc(18% - var(--tilt-x,0deg) * 2.2),#ffffff2e 0%,#ffffff0d 32%,#0000 58%),conic-gradient(from calc(24deg + var(--sheen-a)),#0000 0deg,#ffd6f10f 14deg,#fff3c814 22deg,#d2fff00f 30deg,#cfe9ff14 38deg,#0000 50deg,#0000 180deg,#ffd6f10f 194deg,#fff3c814 202deg,#d2fff00f 210deg,#cfe9ff14 218deg,#0000 230deg);-webkit-mask:radial-gradient(circle,#0000 0 21%,#000 26% 93%,#0000 99%);mask:radial-gradient(circle,#0000 0 21%,#000 26% 93%,#0000 99%);animation:20s ease-in-out infinite alternate disc-sheen-drift}
 .disc-sheen--side{opacity:.28;animation-duration:22s}
 @keyframes disc-sheen-drift{0%{--sheen-drift:-18deg}to{--sheen-drift:28deg}}
 .disc-hub{z-index:4;background:radial-gradient(circle,#0000 0 9%,#ffffff47 9.3% 9.8%,#dfe6ee17 10% 15.4%,#ffffff5c 15.7% 16.1%,#ffffff0f 16.4% 19.4%,#0000002e 19.7% 20.2%,#0000 20.7%)}
@@ -1572,3 +1572,9 @@ html:has(#contacto.is-active) .floating-whatsapp{opacity:0;visibility:hidden;poi
 .nav a.nav-external:after,.nav a.nav-external:before{display:none!important}
 .nav a.nav-external{transition:color .2s,background .25s,border-color .25s,box-shadow .25s!important}
 .nav a.nav-external:hover,.nav a.nav-external:focus-visible{color:#0a0c10!important;background:linear-gradient(#fff 0%,#d7dee6 35%,#9aa6b4 52%,#f2f5f8 70%,#b5bfca 100%)!important;border-color:#fff!important;box-shadow:inset 0 1px #fff,0 0 0 3px #dce5f21f,0 6px 16px #0009!important}
+/* Hover del disco: la misma lista de transformaciones siempre; el muelle en JS mueve las variables */
+.project-disc-link,.project-disc-link:hover:not(.is-in-tray):not(.is-changing){transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) rotateZ(-4deg) rotateY(calc(-15deg + var(--tilt-y,0deg))) rotateX(calc(5deg - var(--tilt-x,0deg))) scale(var(--hover-scale,1))}
+.project-disc-link.is-tracking:not(.is-changing){transition:filter .4s,box-shadow .65s,translate .17s cubic-bezier(.4,0,.6,1),rotate .17s cubic-bezier(.4,0,.6,1)!important}
+.disc-sheen--side{opacity:.32}
+.disc-grooves{opacity:.32}
+.hero.project-details-open .project-disc-link,.hero.project-details-open .project-disc-link:hover:not(.is-in-tray):not(.is-changing){transform:perspective(1600px) translate(0) rotateZ(0) rotateY(0) rotateX(0) scale(.96)}
