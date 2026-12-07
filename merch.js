@@ -25,7 +25,7 @@ const MERCH_PRODUCTS = [
     mockup: 'cd',
     cover: 'assets/web/Yokai - cover.webp',
     sizes: [],
-    link: '',
+    link: 'https://buy.stripe.com/fZu4gAdRG6mT1Dyf6R2Ji02',
   },
 ];
 
