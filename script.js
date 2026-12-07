@@ -383,16 +383,27 @@ const trackDiscPointer = (disc, { translate = false } = {}) => {
       disc.style.setProperty('--hover-scale', current.s.toFixed(4));
     }
   };
-  const step = () => {
+  // Muelle críticamente amortiguado y basado en tiempo: arranca y frena con suavidad (sin tirón al
+  // salir) y va igual de fino a 60 Hz que a 120 Hz.
+  const velocity = { tx: 0, ty: 0, hx: 0, hy: 0, s: 0 };
+  const omega = 8.5;
+  let last = 0;
+  const step = (now) => {
     frame = 0;
+    const dt = Math.min(0.034, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
     let moving = false;
     Object.keys(current).forEach((key) => {
       const delta = target[key] - current[key];
-      if (Math.abs(delta) > (key === 's' ? 0.0004 : 0.01)) { current[key] += delta * 0.12; moving = true; } else current[key] = target[key];
+      velocity[key] += (omega * omega * delta - 2 * omega * velocity[key]) * dt;
+      current[key] += velocity[key] * dt;
+      const eps = key === 's' ? 0.0003 : 0.01;
+      if (Math.abs(delta) > eps || Math.abs(velocity[key]) > eps) moving = true;
+      else { current[key] = target[key]; velocity[key] = 0; }
     });
     write();
     if (moving) frame = window.requestAnimationFrame(step);
-    else if (!disc.matches(':hover')) disc.classList.remove('is-tracking');
+    else { last = 0; if (!disc.matches(':hover')) disc.classList.remove('is-tracking'); }
   };
   const run = () => { if (!frame) frame = window.requestAnimationFrame(step); };
   const reset = (instant = false) => {
@@ -401,6 +412,8 @@ const trackDiscPointer = (disc, { translate = false } = {}) => {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
       Object.assign(current, target);
+      Object.keys(velocity).forEach((key) => { velocity[key] = 0; });
+      last = 0;
       write();
       disc.classList.remove('is-tracking');
     } else run();
