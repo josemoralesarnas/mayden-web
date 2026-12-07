@@ -188,7 +188,7 @@ const projectEntries = [
 const featuredIndex = projectEntries.findIndex((entry) => entry.title.toLocaleUpperCase('es') === 'PLEGARIA');
 if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredIndex, 1));
 let activeProject = 0;
-const renderProject = (index, movement = 1, animateSides = true) => {
+const renderProject = (index, movement = 1, animateSides = true, animateDisc = true) => {
   if (!projectEntries.length || !projectTitle || !projectCover) return;
   const detailsWereOpen = projectHero?.classList.contains('project-details-open');
   stopProjectPreview();
@@ -257,7 +257,7 @@ const renderProject = (index, movement = 1, animateSides = true) => {
       disc.addEventListener('animationend', () => disc.classList.remove('is-shifting'), { once: true });
     });
   }
-  if (projectLink) {
+  if (projectLink && animateDisc) {
     projectLink.dataset.direction = movement < 0 ? 'previous' : 'next';
     projectLink.classList.remove('is-changing');
     void projectLink.offsetWidth;
@@ -480,60 +480,166 @@ if (interactiveDisc && projectStage) {
     renderProject(activeProject + direction, direction);
     window.setTimeout(() => { wheelLocked = false; }, 520);
   }, { passive: false });
-  // Deslizar en móvil: el disco sigue al dedo, sale por el lado y entra el siguiente.
+  // Deslizar en móvil: carrusel continuo e infinito. Los tres discos siguen al dedo 1:1; al pasar
+  // medio paso se cambia de disco sin cortar el gesto, así puedes recorrer todos de un tirón. Al
+  // soltar, un muelle con la velocidad del dedo lleva al disco más cercano (un golpe rápido salta más).
   let dragX = 0;
-  const setDrag = (x, animate) => {
+  let swipeStep = window.innerWidth * 0.6;
+  let swipeShift = 0;
+  let swipeAnim = 0;
+  let samples = [];
+  const setDrag = (x) => {
     dragX = x;
-    interactiveDisc.classList.toggle('is-dragging', !animate);
-    interactiveDisc.style.setProperty('--drag-x', `${x.toFixed(1)}px`);
+    projectStage.style.setProperty('--drag-x', `${x.toFixed(1)}px`);
+  };
+  const setSwiping = (on) => {
+    projectStage.classList.toggle('is-swiping', on);
+    interactiveDisc.classList.toggle('is-dragging', on);
+  };
+  const stepTo = (direction) => {
+    renderProject(activeProject + direction, direction, false, false);
+    setDrag(dragX + direction * swipeStep);
+  };
+  const settle = (velocity) => {
+    // velocity en px/ms. Destino: el disco más cercano a donde iría con esa inercia.
+    const projected = dragX + velocity * 220;
+    let steps = Math.round(-projected / swipeStep);
+    if (steps === 0 && Math.abs(velocity) > 0.45) steps = velocity < 0 ? 1 : -1;
+    steps = Math.max(-3, Math.min(3, steps));
+    let target = -steps * swipeStep;
+    let v = velocity * 1000;
+    const omega = 13;
+    let last = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.034, last ? (now - last) / 1000 : 1 / 60);
+      last = now;
+      v += (omega * omega * (target - dragX) - 2 * omega * v) * dt;
+      let x = dragX + v * dt;
+      setDrag(x);
+      while (dragX <= -swipeStep * 0.5 && target < 0) { stepTo(1); target += swipeStep; x = dragX; }
+      while (dragX >= swipeStep * 0.5 && target > 0) { stepTo(-1); target -= swipeStep; x = dragX; }
+      if (Math.abs(target - dragX) < 0.4 && Math.abs(v) < 8) {
+        setDrag(0);
+        swipeAnim = 0;
+        setSwiping(false);
+        return;
+      }
+      swipeAnim = window.requestAnimationFrame(tick);
+    };
+    swipeAnim = window.requestAnimationFrame(tick);
   };
   projectStage.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
-    touchStartX = event.touches[0].clientX;
+    if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
+    const linkRect = interactiveDisc.getBoundingClientRect();
+    const sideRect = document.querySelector('.project-side--right')?.getBoundingClientRect();
+    const measured = sideRect ? Math.abs((sideRect.left + sideRect.width / 2) - (linkRect.left + linkRect.width / 2)) : 0;
+    swipeStep = measured > 80 ? measured : window.innerWidth * 0.6;
+    touchStartX = event.touches[0].clientX - dragX;
     touchStartY = event.touches[0].clientY;
-    touchSwiping = false;
+    swipeShift = 0;
+    samples = [{ x: event.touches[0].clientX, t: event.timeStamp }];
+    touchSwiping = dragX !== 0;
+    if (touchSwiping) setSwiping(true);
   }, { passive: true });
   projectStage.addEventListener('touchmove', (event) => {
     if (event.touches.length !== 1 || projectHero?.classList.contains('project-details-open')) return;
-    const deltaX = event.touches[0].clientX - touchStartX;
+    const touchX = event.touches[0].clientX;
+    const deltaX = touchX - touchStartX;
     const deltaY = event.touches[0].clientY - touchStartY;
-    if (!touchSwiping && (Math.abs(deltaX) < 10 || Math.abs(deltaX) <= Math.abs(deltaY))) return;
+    if (!touchSwiping && (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY))) return;
+    if (!touchSwiping) setSwiping(true);
     touchSwiping = true;
     event.preventDefault();
-    setDrag(deltaX * 0.85, false);
+    samples.push({ x: touchX, t: event.timeStamp });
+    if (samples.length > 6) samples.shift();
+    setDrag(deltaX + swipeShift * swipeStep);
+    while (dragX <= -swipeStep * 0.5) { swipeShift += 1; stepTo(1); }
+    while (dragX >= swipeStep * 0.5) { swipeShift -= 1; stepTo(-1); }
   }, { passive: false });
-  const endSwipe = (deltaX) => {
-    if (Math.abs(deltaX) >= 48) {
-      const direction = deltaX < 0 ? 1 : -1;
-      setDrag(-direction * window.innerWidth * 0.55, true);
-      const nextEntry = projectEntries[(activeProject + direction + projectEntries.length) % projectEntries.length];
-      const nextArt = new Image();
-      nextArt.src = nextEntry.image;
-      const artReady = nextArt.decode ? nextArt.decode().catch(() => {}) : Promise.resolve();
-      const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
-      Promise.all([wait(170), Promise.race([artReady, wait(450)])]).then(() => {
-        interactiveDisc.classList.add('is-dragging');
-        interactiveDisc.style.setProperty('--drag-x', '0px');
-        dragX = 0;
-        renderProject(activeProject + direction, direction);
-        window.requestAnimationFrame(() => interactiveDisc.classList.remove('is-dragging'));
-      });
-    } else {
-      setDrag(0, true);
-    }
-  };
   projectStage.addEventListener('touchend', (event) => {
     if (!touchSwiping) return;
     touchSwiping = false;
-    endSwipe(event.changedTouches[0].clientX - touchStartX);
+    const now = event.timeStamp;
+    const recent = samples.filter((sample) => now - sample.t < 120);
+    const first = recent[0] || samples[0];
+    const lastSample = samples[samples.length - 1];
+    const velocity = first && lastSample && lastSample.t > first.t ? (lastSample.x - first.x) / (lastSample.t - first.t) : 0;
+    settle(velocity);
   }, { passive: true });
-  projectStage.addEventListener('touchcancel', () => { if (touchSwiping) { touchSwiping = false; setDrag(0, true); } }, { passive: true });
+  projectStage.addEventListener('touchcancel', () => { if (touchSwiping) { touchSwiping = false; settle(0); } }, { passive: true });
 
   trackDiscPointer(interactiveDisc, { translate: true });
 }
 document.querySelectorAll('.project-side').forEach((disc) => {
   trackDiscPointer(disc);
 });
+
+// Móvil: los discos se inclinan y giran con el sensor de movimiento. En iPhone el permiso se pide
+// con el primer toque en los discos; si se rechaza, todo sigue igual sin sensor.
+(() => {
+  const stage = document.querySelector('.project-disc-stage');
+  if (!stage || !window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const raw = { beta: null, gamma: null };
+  const base = { beta: null, gamma: null };
+  const cur = { x: 0, y: 0, spin: 0 };
+  let frame = 0;
+  let listening = false;
+  let wasOpen = false;
+  let holdTimer = 0;
+  const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+  const tick = () => {
+    frame = 0;
+    if (raw.beta == null) return;
+    if (base.beta == null) { base.beta = raw.beta; base.gamma = raw.gamma; }
+    // La posición de reposo se adapta poco a poco a cómo sujetas el móvil.
+    base.beta += (raw.beta - base.beta) * 0.006;
+    base.gamma += (raw.gamma - base.gamma) * 0.006;
+    const detailsOpen = document.querySelector('#inicio')?.classList.contains('project-details-open');
+    if (detailsOpen !== wasOpen) {
+      // Al abrir/cerrar la ficha se deja la transición larga de siempre durante un momento.
+      wasOpen = detailsOpen;
+      stage.classList.add('gyro-hold');
+      window.clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(() => stage.classList.remove('gyro-hold'), 1000);
+    }
+    stage.classList.add('has-gyro');
+    const tx = detailsOpen ? 0 : clamp((raw.beta - base.beta) * 0.55, 13);
+    const ty = detailsOpen ? 0 : clamp((raw.gamma - base.gamma) * 0.7, 18);
+    cur.x += (tx - cur.x) * 0.14;
+    cur.y += (ty - cur.y) * 0.14;
+    cur.spin += ((detailsOpen ? 0 : clamp(raw.gamma - base.gamma, 30) * 0.9) - cur.spin) * 0.08;
+    stage.style.setProperty('--tilt-x', `${cur.x.toFixed(2)}deg`);
+    stage.style.setProperty('--tilt-y', `${cur.y.toFixed(2)}deg`);
+    stage.style.setProperty('--gyro-spin', `${cur.spin.toFixed(2)}deg`);
+    if (!document.hidden) frame = window.requestAnimationFrame(tick);
+  };
+  const onOrientation = (event) => {
+    if (event.beta == null || event.gamma == null) return;
+    raw.beta = event.beta;
+    raw.gamma = event.gamma;
+    if (!frame) frame = window.requestAnimationFrame(tick);
+  };
+  const listen = () => {
+    if (listening) return;
+    listening = true;
+    window.addEventListener('deviceorientation', onOrientation);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !frame) frame = window.requestAnimationFrame(tick); });
+  };
+  const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+  // Se escucha siempre (Android manda datos sin pedir nada); en iPhone llegan tras aceptar el permiso.
+  listen();
+  if (!needsPermission) return;
+  let asked = false;
+  const ask = () => {
+    if (asked) return;
+    asked = true;
+    DeviceOrientationEvent.requestPermission()
+      .then(() => { stage.removeEventListener('touchend', ask); })
+      .catch(() => { asked = false; });
+  };
+  stage.addEventListener('touchend', ask, { passive: true });
+})();
 
 const singleCarousel = document.querySelector('#single-carousel');
 const mediaPlayer = document.querySelector('.single-carousel-shell');

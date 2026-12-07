@@ -1661,3 +1661,10 @@ html[data-route-dir=back]::view-transition-new(root){animation-duration:.8s}
 .project-disc-link:before,.project-disc-link:hover:before{opacity:.55;background:radial-gradient(ellipse 40% 28% at 30% 18%,#ffffff26,#0000 70%)}
 .disc-edge{background:none!important;border:1.2px solid #c9d1da;filter:brightness(calc(1 - var(--i) * .07))}
 .project-disc-link:after,.project-side:after{background:none!important;border:1.2px solid #6f7985!important;box-shadow:none!important}
+/* Móvil: carrusel continuo con el dedo (los tres discos se mueven juntos) y giro con el sensor */
+.project-side{translate:var(--drag-x,0px) 0}
+.project-disc-stage.is-swiping .project-side,.project-disc-stage.is-swiping .project-disc-link{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .3s,opacity .3s!important}
+.project-disc-rotor{rotate:var(--gyro-spin,0deg)}
+.project-disc-link{rotate:none}
+.project-disc-stage.is-swiping .project-disc-link .disc-sheen{animation-play-state:paused}
+.hero:not(.project-details-open) .project-disc-stage.has-gyro:not(.gyro-hold):not(.is-swiping) .project-disc-link:not(.is-changing),.hero:not(.project-details-open) .project-disc-stage.has-gyro:not(.gyro-hold):not(.is-swiping) .project-side:not(.is-entering):not(.is-exiting){transition:transform .12s linear,filter .3s,opacity .3s!important}
