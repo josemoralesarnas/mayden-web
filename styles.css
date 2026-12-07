@@ -1635,3 +1635,19 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)) rotateZ(-4deg) rotateY(calc(var(--disc-ry) + var(--tilt-y,0deg) + var(--idle-y))) rotateX(calc(var(--disc-rx) - var(--tilt-x,0deg) + var(--idle-x))) scale(var(--hover-scale,1))}}
 @media (max-width:760px){:root{--disc-ry:-20deg;--disc-rx:9deg}}
 @media (prefers-reduced-motion:reduce){.hero .project-disc-stage{animation:none}}
+/* Transición entre páginas: revelado circular con borde suave desde el clic, destello cromado y salida con profundidad */
+@property --vt-r{syntax:"<length>";inherits:true;initial-value:0px}
+.page-transition-curtain{display:none}
+.header{view-transition-name:site-header}
+.floating-whatsapp{view-transition-name:site-whatsapp}
+::view-transition-group(root){animation:none}
+::view-transition-old(root){animation:.78s cubic-bezier(.6,0,.3,1) both route-old-out;transform-origin:var(--route-x) var(--route-y)}
+::view-transition-new(root){animation:.9s cubic-bezier(.7,0,.18,1) both route-new-in;transform-origin:var(--route-x) var(--route-y);-webkit-mask:radial-gradient(circle at var(--route-x) var(--route-y),#000 calc(var(--vt-r) - 140px),#0000 var(--vt-r));mask:radial-gradient(circle at var(--route-x) var(--route-y),#000 calc(var(--vt-r) - 140px),#0000 var(--vt-r))}
+@keyframes route-old-out{to{opacity:.15;transform:scale(.93);filter:blur(10px) saturate(.5) brightness(.6)}}
+@keyframes route-new-in{0%{--vt-r:0px;transform:scale(1.06);filter:brightness(1.9) contrast(.85) saturate(.3)}55%{filter:brightness(1.15) saturate(.85)}to{--vt-r:var(--route-r);transform:none;filter:none}}
+html[data-route-dir=back]::view-transition-new(root){animation-duration:.8s}
+::view-transition-old(site-header),::view-transition-new(site-header),::view-transition-old(site-whatsapp),::view-transition-new(site-whatsapp){animation-duration:.35s}
+.site-view.route-enter{animation:.85s cubic-bezier(.7,0,.18,1) both route-fallback-in;transform-origin:var(--route-x) var(--route-y)}
+@keyframes route-fallback-in{0%{clip-path:circle(0 at var(--route-x) var(--route-y));transform:scale(1.05);filter:brightness(1.8) saturate(.3)}to{clip-path:circle(var(--route-r) at var(--route-x) var(--route-y));transform:none;filter:none}}
+@media (max-width:760px){@keyframes route-old-out{to{opacity:.1;transform:scale(.94)}}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

@@ -19,8 +19,8 @@ nav.querySelectorAll('a').forEach((link) => {
 // Vistas independientes con una transición corta entre páginas.
 const routeViews = [...document.querySelectorAll('.site-view')];
 const routeLinks = [...document.querySelectorAll('a[href^="#"]')];
-const routeCurtain = document.querySelector('.page-transition-curtain');
 let routeTimer = null;
+let routePoint = null;
 const setRoute = (route, { push = true, instant = false } = {}) => {
   const nextView = routeViews.find((view) => view.dataset.route === route);
   if (!nextView) return;
@@ -44,24 +44,37 @@ const setRoute = (route, { push = true, instant = false } = {}) => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (push) history.pushState({ route }, '', `#${route}`);
   };
+  // Transición moderna: la página nueva se revela en círculo desde donde se ha pulsado, con un
+  // destello cromado, mientras la anterior se aleja y se desenfoca. Usa View Transitions si existe.
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (instant || reduced) { commit(); return; }
+  const x = routePoint?.x ?? window.innerWidth / 2;
+  const y = routePoint?.y ?? 48;
+  routePoint = null;
+  root.style.setProperty('--route-x', `${Math.round(x)}px`);
+  root.style.setProperty('--route-y', `${Math.round(y)}px`);
+  root.style.setProperty('--route-r', `${Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))) + 160}px`);
+  root.dataset.routeDir = routeViews.indexOf(nextView) >= routeViews.indexOf(currentView) ? 'forward' : 'back';
+  if (document.startViewTransition) {
+    root.classList.add('route-vt');
+    const transition = document.startViewTransition(commit);
+    transition.finished.finally(() => root.classList.remove('route-vt'));
+    return;
+  }
+  commit();
   clearTimeout(routeTimer);
-  if (instant || !routeCurtain) { commit(); return; }
-  document.body.classList.add('route-transitioning');
-  routeCurtain.classList.remove('play');
-  void routeCurtain.offsetWidth;
-  routeCurtain.classList.add('play');
-  routeTimer = setTimeout(() => {
-    commit();
-    routeTimer = setTimeout(() => {
-      document.body.classList.remove('route-transitioning');
-      routeCurtain.classList.remove('play');
-    }, 300);
-  }, 270);
+  nextView.classList.remove('route-enter');
+  void nextView.offsetWidth;
+  nextView.classList.add('route-enter');
+  routeTimer = setTimeout(() => nextView.classList.remove('route-enter'), 950);
 };
 routeLinks.forEach((link) => link.addEventListener('click', (event) => {
   const route = link.getAttribute('href')?.slice(1);
   if (!route || !routeViews.some((view) => view.dataset.route === route)) return;
   event.preventDefault();
+  if (event.clientX || event.clientY) routePoint = { x: event.clientX, y: event.clientY };
+  else { const r = link.getBoundingClientRect(); routePoint = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   setRoute(route);
 }));
 window.addEventListener('popstate', () => setRoute(location.hash.slice(1) || 'inicio', { push: false }));
