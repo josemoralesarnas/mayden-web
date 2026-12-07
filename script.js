@@ -153,6 +153,7 @@ const projectEntries = [
     title: card.querySelector('.single-title')?.textContent.trim() || '',
     image: card.querySelector('.single-cover')?.getAttribute('src') || '',
     href: card.querySelector('.single-art-link')?.getAttribute('href') || '#',
+    links: { ...card.querySelector('.single-art-link')?.dataset },
     note: card.querySelector('.single-note')?.textContent.trim() || '',
     year: Number(card.querySelector('.single-note')?.textContent.match(/20\d{2}/)?.[0] || 0),
     kind: 'SINGLE',
@@ -162,6 +163,7 @@ const projectEntries = [
     title: card.querySelector('h3')?.textContent.trim() || '',
     image: card.querySelector('img')?.getAttribute('src') || '',
     href: card.querySelector('.album-tile-hitarea')?.getAttribute('href') || '#',
+    links: { ...card.querySelector('.album-tile-hitarea')?.dataset },
     note: card.querySelector('.album-tile-info span')?.textContent.trim() || '',
     year: Number(card.querySelector('.album-tile-info span')?.textContent.match(/20\d{2}/)?.[0] || 0),
     kind: 'ÁLBUM',
@@ -194,6 +196,10 @@ const renderProject = (index, movement = 1, animateSides = true) => {
   projectCover.src = project.image;
   projectCover.alt = `Portada de ${project.title}`;
   if (projectLink) { projectLink.href = project.href; projectLink.setAttribute('aria-label', `Abrir ${project.title} en Listen`); }
+  const platformFallbacks = { spotify: 'https://open.spotify.com/artist/7JCg2Q1AMGxhojSumMC0LB', apple: 'https://music.apple.com/es/artist/mayden/6812343671', youtube: 'https://www.youtube.com/@mayden_wav' };
+  document.querySelectorAll('[data-platform]').forEach((link) => {
+    link.href = project.links?.[link.dataset.platform] || platformFallbacks[link.dataset.platform];
+  });
   if (projectListen) { projectListen.href = project.href; projectListen.setAttribute('aria-label', `Escuchar ${project.title}`); }
   const counter = document.querySelector('[data-project-counter]');
   const meta = document.querySelector('[data-project-meta]');
