@@ -28,10 +28,14 @@
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261207-transicion">
   <script src="script.js?v=20261207-transicion" defer></script>
+  <link rel="stylesheet" href="videoclips.css?v=20261207-videoclips">
   <link rel="stylesheet" href="studio.css?v=20261207-estudio">
   <link rel="stylesheet" href="identity.css?v=20261207-carnet">
+  <script src="videoclips.js?v=20261207-videoclips" defer></script>
   <script src="studio.js?v=20261207-estudio" defer></script>
   <script src="identity.js?v=20261207-identidad" defer></script>
+  <link rel="stylesheet" href="contact.css?v=20261207-contacto">
+  <script src="contact.js?v=20261207-contacto" defer></script>
 </head>
 <body>
   <header class="header">
@@ -128,9 +132,28 @@
 
     <section class="videoclips section site-view" id="videoclips" data-route="videoclips" hidden>
       <div class="section-title"><h2>VIDEOCLIPS</h2><span class="title-rule"></span></div>
-      <div class="video-grid">
-        <article class="video-card"><div class="video-frame"><button class="yt-facade" type="button" data-yt-id="gKT0oEuULzg" data-yt-title="LOSE OUR SHAME — videoclip" aria-label="Reproducir el videoclip de LOSE OUR SHAME"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/maxresdefault.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="yt-play" aria-hidden="true"></span></button></div><div class="video-caption"><span class="yellow-kicker">MAYDEN · VIDEOCLIP</span><h3>LOSE OUR SHAME</h3><p>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</p></div></article>
-        <article class="video-card"><div class="video-frame"><button class="yt-facade" type="button" data-yt-id="SVjWXVVu-G4" data-yt-title="DRAMA — videoclip" aria-label="Reproducir el videoclip de DRAMA"><img src="https://i.ytimg.com/vi/SVjWXVVu-G4/maxresdefault.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"><span class="yt-play" aria-hidden="true"></span></button></div><div class="video-caption"><span class="yellow-kicker">MAYDEN · VIDEOCLIP</span><h3>DRAMA</h3><p>Una historia de identidad, liberación y aceptación.</p></div></article>
+      <div class="vc" data-vc>
+        <div class="vc-stage">
+          <div class="vc-monitor">
+            <div class="vc-monitor-bar" aria-hidden="true"><span class="vc-dots"><i></i><i></i><i></i></span><span class="vc-monitor-name">MAYDEN TV · <b data-vc-ch>CH 01</b></span><span class="vc-onair"><i></i>ON AIR</span></div>
+            <div class="vc-screen" data-vc-screen>
+              <button class="vc-facade" type="button" data-vc-facade data-yt-id="gKT0oEuULzg" data-yt-title="LOSE OUR SHAME — videoclip" aria-label="Reproducir el videoclip de LOSE OUR SHAME"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/maxresdefault.jpg" alt="" decoding="async" width="1280" height="720"><span class="vc-osd" aria-hidden="true"><span class="vc-osd-tl">▶ PLAY</span><span class="vc-osd-tr" data-vc-osd-ch>CH 01</span><span class="vc-osd-bl">SP 0:00:00</span><span class="vc-osd-br">MAYDEN · VIDEOCLIP</span></span><span class="vc-play" aria-hidden="true"></span></button>
+              <span class="vc-static" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div class="vc-side">
+            <div class="vc-info" aria-live="polite">
+              <span class="yellow-kicker">MAYDEN · VIDEOCLIP</span>
+              <h3 data-vc-title>LOSE OUR SHAME</h3>
+              <p data-vc-desc>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</p>
+            </div>
+        <div class="vc-tapes" role="group" aria-label="Elegir videoclip">
+          <span class="vc-tapes-label" aria-hidden="true">CANALES · 02</span>
+          <button class="vc-tape is-active" type="button" aria-pressed="true" data-vc-tape data-ch="01" data-yt-id="gKT0oEuULzg" data-title="LOSE OUR SHAME" data-desc="Vive la historia de amor, dolor y pasión de Apolo y Jacinto."><span class="vc-tape-thumb"><img src="https://i.ytimg.com/vi/gKT0oEuULzg/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360"></span><span class="vc-tape-text"><small>CH 01 · VIDEOCLIP</small><b>LOSE OUR SHAME</b><span>Vive la historia de amor, dolor y pasión de Apolo y Jacinto.</span></span><i class="vc-tape-reels" aria-hidden="true"></i></button>
+          <button class="vc-tape" type="button" aria-pressed="false" data-vc-tape data-ch="02" data-yt-id="SVjWXVVu-G4" data-title="DRAMA" data-desc="Una historia de identidad, liberación y aceptación."><span class="vc-tape-thumb"><img src="https://i.ytimg.com/vi/SVjWXVVu-G4/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360"></span><span class="vc-tape-text"><small>CH 02 · VIDEOCLIP</small><b>DRAMA</b><span>Una historia de identidad, liberación y aceptación.</span></span><i class="vc-tape-reels" aria-hidden="true"></i></button>
+        </div>
+        </div>
       </div>
     </section>
     <section class="produccion section site-view" id="produccion" data-route="produccion" hidden>
@@ -244,13 +267,44 @@
 
     <section class="contact section site-view" id="contacto" data-route="contacto" hidden>
       <div class="section-title"><h2>CONTACTO</h2><span class="title-rule"></span></div>
-      <div class="contact-body"><p>¿Tienes una propuesta, una idea o simplemente quieres saludar?</p>
-        <div class="email-row"><a class="email" href="mailto:mayden.prod@gmail.com">mayden.prod@gmail.com</a><button class="copy-email" type="button" aria-label="Copiar correo electrónico" title="Copiar email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button><span class="copy-status" aria-live="polite"></span></div>
-        <form class="contact-form" id="contact-form">
-          <div class="form-fields"><label>Tu nombre<input name="name" autocomplete="name" required></label><label>Tu email<input name="email" type="email" autocomplete="email" required></label></div>
-          <label>Tu mensaje<textarea name="message" rows="4" required></textarea></label>
-          <div class="form-submit-row"><button class="contact-button" type="submit">ENVIAR MENSAJE <span>↗</span></button><span class="form-status" aria-live="polite">Se abrirá tu aplicación de correo para enviarlo.</span></div>
-        </form>
+      <div class="cnt" data-cnt>
+        <div class="cnt-intro">
+          <p class="cnt-kicker"><i class="cnt-led" aria-hidden="true"></i>Bandeja abierta · Madrid</p>
+          <h3>Hablemos.</h3>
+          <p class="cnt-lead">¿Tienes una propuesta, una colaboración o simplemente quieres saludar? Escríbeme y el mensaje me llega directo al correo.</p>
+          <ul class="cnt-channels">
+            <li class="cnt-channel cnt-channel-mail"><span class="cnt-ch-label">Email</span><a class="cnt-ch-value" href="mailto:mayden.prod@gmail.com">mayden.prod@gmail.com</a><button class="cnt-copy" type="button" data-cnt-copy aria-label="Copiar correo electrónico" title="Copiar email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span data-cnt-copy-status aria-live="polite">Copiar</span></button></li>
+            <li class="cnt-channel"><span class="cnt-ch-label">Instagram</span><a class="cnt-ch-value" href="https://www.instagram.com/mayden.wav/" target="_blank" rel="noreferrer">@mayden.wav <b aria-hidden="true">↗</b></a></li>
+            <li class="cnt-channel"><span class="cnt-ch-label">WhatsApp</span><a class="cnt-ch-value" href="https://whatsapp.com/channel/0029VaOZVhM17Emv3diU4P1t" target="_blank" rel="noreferrer">Canal oficial <b aria-hidden="true">↗</b></a></li>
+          </ul>
+        </div>
+        <div class="cnt-window">
+          <div class="cnt-titlebar"><span class="cnt-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="cnt-title">MAYDEN.MSG — Nuevo mensaje</span><img class="cnt-star" src="assets/logos/mayden-star-32.png" alt="" width="18" height="18" loading="lazy"></div>
+          <form class="cnt-form" id="contact-form" action="https://formsubmit.co/mayden.prod@gmail.com" method="POST" novalidate>
+            <p class="cnt-to"><span>Para</span><strong>MAYDEN</strong><em>mayden.prod@gmail.com</em></p>
+            <fieldset class="cnt-topics"><legend>Motivo</legend>
+              <div class="cnt-chips"><label><input type="radio" name="motivo" value="Colaboración" checked><span>Colaboración</span></label><label><input type="radio" name="motivo" value="Producción"><span>Producción</span></label><label><input type="radio" name="motivo" value="Booking / evento"><span>Booking</span></label><label><input type="radio" name="motivo" value="Prensa"><span>Prensa</span></label><label><input type="radio" name="motivo" value="Otro"><span>Otro</span></label></div>
+            </fieldset>
+            <div class="cnt-fields">
+              <label class="cnt-field"><span>Tu nombre</span><input name="name" autocomplete="name" required maxlength="80" placeholder="¿Cómo te llamas?"></label>
+              <label class="cnt-field"><span>Tu email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="para poder responderte"></label>
+            </div>
+            <label class="cnt-field cnt-field-msg"><span>Tu mensaje <small data-cnt-count>0 / 2000</small></span><textarea name="message" rows="6" required minlength="10" maxlength="2000" placeholder="Cuéntame tu idea…"></textarea></label>
+            <input class="cnt-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="cnt-send">
+              <button class="cnt-button" type="submit"><span class="cnt-button-label">Enviar mensaje</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 20.5 4 14 21l-3-7.5L3 11.5Z"/><path d="m11 13.5 9.5-9.5"/></svg></button>
+              <p class="cnt-status" data-cnt-status aria-live="polite">Te responderé al email que indiques.</p>
+            </div>
+            <div class="cnt-progress" aria-hidden="true"><i></i></div>
+          </form>
+          <div class="cnt-done" data-cnt-done hidden tabindex="-1">
+            <img src="assets/logos/mayden-star.png" alt="" width="84" height="84" loading="lazy">
+            <p class="cnt-kicker">Transmisión completada</p>
+            <h4>¡Mensaje enviado!</h4>
+            <p data-cnt-done-text>Gracias por escribir. Te responderé lo antes posible.</p>
+            <button class="cnt-again" type="button" data-cnt-again>Escribir otro mensaje</button>
+          </div>
+        </div>
       </div>
       <footer class="footer"><a class="footer-brand" href="#inicio" aria-label="MAYDEN, volver al inicio"><img class="footer-star" src="assets/logos/mayden-star.png" alt="" width="34" height="34" loading="lazy" decoding="async"><picture><source srcset="assets/logos/mayden-wordmark.webp" type="image/webp"><img class="footer-wordmark" src="assets/logos/mayden-wordmark.png" alt="MAYDEN" width="425" height="160" loading="lazy" decoding="async"></picture></a><div class="footer-links"><a href="https://linktr.ee/mayden.wav" target="_blank" rel="noreferrer">LINKTREE ↗</a><a class="platform-link" href="https://open.spotify.com/artist/7JCg2Q1AMGxhojSumMC0LB" target="_blank" rel="noreferrer"><img class="platform-logo" src="assets/logos/spotify.svg" alt="">SPOTIFY ↗</a><a href="https://music.apple.com/es/artist/mayden/6812343671" target="_blank" rel="noreferrer">APPLE MUSIC ↗</a><a class="platform-link" href="https://www.instagram.com/mayden.wav/" target="_blank" rel="noreferrer"><img class="platform-logo" src="assets/logos/instagram.svg" alt="">INSTAGRAM ↗</a><a href="https://x.com/mayden_wav" target="_blank" rel="noreferrer">X ↗</a><a href="https://www.facebook.com/profile.php?id=61561125803049" target="_blank" rel="noreferrer">FACEBOOK ↗</a><a href="https://www.youtube.com/@mayden_wav" target="_blank" rel="noreferrer">YOUTUBE ↗</a><a href="https://www.tiktok.com/@mayden.wav" target="_blank" rel="noreferrer">TIKTOK ↗</a></div><span>PROYECTO ARTÍSTICO INDEPENDIENTE</span><a href="#inicio">VOLVER ARRIBA ↑</a></footer>
     </section>

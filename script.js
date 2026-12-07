@@ -644,46 +644,6 @@ if (coverViewer) {
   });
 }
 
-const copyEmailButton = document.querySelector('.copy-email');
-if (copyEmailButton) {
-  copyEmailButton.addEventListener('click', async () => {
-    const email = 'mayden.prod@gmail.com';
-    const status = document.querySelector('.copy-status');
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(email);
-      } else {
-        const helper = document.createElement('textarea');
-        helper.value = email;
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.append(helper);
-        helper.select();
-        document.execCommand('copy');
-        helper.remove();
-      }
-      status.textContent = 'Copiado';
-      copyEmailButton.setAttribute('aria-label', 'Correo copiado');
-    } catch {
-      status.textContent = 'Selecciona el email para copiarlo';
-    }
-  });
-}
-
-const contactForm = document.querySelector('#contact-form');
-if (contactForm) {
-  contactForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!contactForm.reportValidity()) return;
-    const data = new FormData(contactForm);
-    const subject = `Mensaje desde la web de MAYDEN: ${data.get('name')}`;
-    const body = `Nombre: ${data.get('name')}\nEmail: ${data.get('email')}\n\nMensaje:\n${data.get('message')}`;
-    const mailto = `mailto:mayden.prod@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    document.querySelector('.form-status').textContent = 'Abriendo tu aplicación de correo…';
-    window.location.href = mailto;
-  });
-}
-
 const releasePromo = document.querySelector('.release-promo');
 if (releasePromo) {
   const previewVideo = releasePromo.querySelector('.release-preview-video');
