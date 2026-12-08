@@ -114,7 +114,28 @@ const projectPreviewFiles = new Map([
 ]);
 const projectAudio = new Audio();
 projectAudio.preload = 'none';
-projectAudio.volume = 0.3;
+// Música de fondo: ~10 % de volumen. iOS ignora audio.volume, así que además
+// se pasa por un GainNode de Web Audio (creado con el primer click del usuario).
+const PROJECT_AUDIO_VOLUME = 0.1;
+projectAudio.volume = PROJECT_AUDIO_VOLUME;
+let projectAudioGain = null;
+const ensureProjectAudioGain = () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    if (!projectAudioGain) {
+      const ctx = new Ctx();
+      const source = ctx.createMediaElementSource(projectAudio);
+      projectAudioGain = ctx.createGain();
+      source.connect(projectAudioGain).connect(ctx.destination);
+      projectAudio.volume = 1;
+      projectAudioGain.gain.value = PROJECT_AUDIO_VOLUME;
+    }
+    if (projectAudioGain.context.state === 'suspended') projectAudioGain.context.resume().catch(() => {});
+  } catch (error) {
+    projectAudio.volume = PROJECT_AUDIO_VOLUME;
+  }
+};
 let projectSettleTimer = 0;
 const clearProjectSpinState = () => {
   window.clearTimeout(projectSettleTimer);
@@ -154,6 +175,7 @@ const playProjectPreview = (project) => {
   const previewFile = projectPreviewFiles.get(project.previewKey);
   if (!previewFile) return;
   stopProjectPreview();
+  ensureProjectAudioGain();
   projectAudio.src = `assets/previews/${encodeURIComponent(previewFile)}`;
   projectAudio.play().catch(() => {});
 };
