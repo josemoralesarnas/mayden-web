@@ -54,3 +54,10 @@
     fader.addEventListener('pointercancel', end);
   });
 })();
+
+// Artistas: si la foto de Spotify no carga, se muestran las iniciales cromadas
+document.querySelectorAll('[data-studio-artists] .sa-photo img').forEach((img) => {
+  const miss = () => img.parentElement.classList.add('is-missing');
+  if (img.complete && !img.naturalWidth) miss();
+  img.addEventListener('error', miss);
+});
