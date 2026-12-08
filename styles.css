@@ -1772,3 +1772,15 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-disc-link.is-album{scale:.84}
 .project-disc-link.is-album .album-case{transform:translateZ(-8px);background:linear-gradient(135deg,#ffffff1f 0%,#ffffff06 30%,#ffffff02 55%,#ffffff14 80%,#ffffff2a 100%)}
 .track-disc.is-album{scale:.86}
+/* Álbumes: al abrir la ficha el disco sale del estuche hacia la derecha (el estuche se aparta a la izquierda)
+   y después empieza a girar; al cerrarla vuelve a entrar. */
+.project-disc-link.is-album .project-disc-rotor,.project-disc-link.is-album .album-case,.project-disc-link.is-album .album-case-tab{transition:translate .85s cubic-bezier(.65,0,.25,1)}
+.project-disc-link.is-unboxed .project-disc-rotor{translate:24% 0}
+.project-disc-link.is-unboxed .album-case,.project-disc-link.is-unboxed .album-case-tab{translate:-24% 0}
+.project-disc-link.is-unboxed.is-audio-playing .project-disc-rotor{animation-delay:.85s}
+.project-disc-link.is-album{background:none!important;box-shadow:none!important}
+.project-disc-link.is-album>*:not(.album-case):not(.album-case-tab),.project-disc-link.is-album:before,.project-disc-link.is-album:after{transition:translate .85s cubic-bezier(.65,0,.25,1)}
+.project-disc-link.is-unboxed>*:not(.album-case):not(.album-case-tab),.project-disc-link.is-unboxed:before,.project-disc-link.is-unboxed:after,.project-disc-link.is-unboxed .project-disc-rotor{translate:19% 0}
+.project-disc-link.is-unboxed .album-case,.project-disc-link.is-unboxed .album-case-tab{translate:-19% 0}
+.project-disc-link.is-unboxed>*:not(.album-case):not(.album-case-tab),.project-disc-link.is-unboxed:before,.project-disc-link.is-unboxed:after,.project-disc-link.is-unboxed .project-disc-rotor{translate:14% 0}
+.project-disc-link.is-unboxed .album-case,.project-disc-link.is-unboxed .album-case-tab{translate:-26% 0}
