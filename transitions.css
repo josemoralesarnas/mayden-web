@@ -1,0 +1,131 @@
+/* Transiciones temáticas entre páginas (transitions.js). Solo transform/opacity/clip/mask; --in y --out llegan por JS */
+.route-fx{--chrome:linear-gradient(180deg,#f4f6f8 0%,#aab4c0 22%,#5d6774 48%,#cfd6de 70%,#7b8592 100%);--bar:linear-gradient(180deg,#e9eef3 0%,#aab4c0 48%,#8a95a3 52%,#c9d1da 100%);--holo:linear-gradient(105deg,#d9f7ff 0%,#f1dcff 30%,#fff3d1 55%,#d9f7ff 80%,#f1dcff 100%);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;z-index:1000;pointer-events:none;color:#e9eef4;font-family:var(--font);position:fixed;inset:0;overflow:hidden}
+.route-fx *,.route-fx *:before,.route-fx *:after{box-sizing:border-box}
+.route-fx img{display:block}
+.rfx-panel{background:radial-gradient(90% 70% at 50% 42%,#1c232d 0%,#0b0e13 58%,#050608 100%);position:absolute;inset:0;animation:rfx-fade-in calc(var(--in) * .42) ease-out both}
+.rfx-panel:after{content:"";background:repeating-linear-gradient(90deg,#ffffff07 0 1px,#0000 1px 64px),repeating-linear-gradient(#0000 0 2px,#0000001c 2px 3px);position:absolute;inset:0}
+.route-fx.is-out .rfx-panel{animation:rfx-fade-out var(--out) cubic-bezier(.4,0,.2,1) both}
+@keyframes rfx-fade-in{from{opacity:0}}
+@keyframes rfx-fade-out{to{opacity:0}}
+
+/* Ventana cromada compartida (DAW y MSG) */
+.rfx-win{background:#07090d;border:1px solid #ffffff2e;border-radius:16px;width:min(660px,90vw);position:absolute;top:50%;left:50%;overflow:hidden;translate:-50% -50%;box-shadow:0 0 0 6px #11151b,0 0 0 7px #ffffff24,0 34px 90px #000d}
+.rfx-bar{color:#121822;letter-spacing:.14em;background:var(--bar);align-items:center;gap:12px;height:34px;padding:0 14px;font-size:10px;font-weight:800;display:flex;box-shadow:inset 0 1px #fff,inset 0 -1px #0005}
+.rfx-bar em{opacity:.6;margin-left:auto;font-style:normal;font-weight:700}
+.rfx-bar img{width:16px;height:16px;margin-left:auto}
+.rfx-dots{gap:6px;display:flex}
+.rfx-dots i{background:radial-gradient(circle at 35% 30%,#fff 0 18%,#6f7a88 60%,#3a434f);border-radius:50%;width:10px;height:10px;box-shadow:inset 0 0 0 1px #0006}
+
+/* INICIO · disco que entra rodando y se lleva la pantalla */
+[data-fx=inicio] .rfx-panel,[data-fx=discografia] .rfx-panel{animation-duration:calc(var(--in) * .6)}
+[data-fx=inicio].is-out .rfx-panel,[data-fx=discografia].is-out .rfx-panel{-webkit-mask:linear-gradient(90deg,#0000 0 38%,#000 52% 100%) 100% 0/260% 100% no-repeat;mask:linear-gradient(90deg,#0000 0 38%,#000 52% 100%) 100% 0/260% 100% no-repeat;animation:rfx-sweep var(--out) cubic-bezier(.55,0,.35,1) both}
+@keyframes rfx-sweep{to{-webkit-mask-position:0 0;mask-position:0 0}}
+.rfx-disc{--d:min(58vmin,460px);border-radius:50%;width:var(--d);height:var(--d);position:absolute;top:50%;left:50%;translate:-50% -50%;box-shadow:0 40px 80px #000c,0 0 0 1px #ffffffb0,0 0 0 calc(var(--d) * .012) #ffffff2e;animation:rfx-disc-in var(--in) cubic-bezier(.16,.84,.3,1) both}
+.route-fx.is-out .rfx-disc{animation:rfx-disc-out var(--out) cubic-bezier(.55,0,.35,1) both}
+@keyframes rfx-disc-in{from{transform:translateX(calc(-50vw - 70%)) rotate(-8deg) scale(.9)}}
+@keyframes rfx-disc-out{to{transform:translateX(calc(50vw + 75%)) rotate(8deg) scale(.96)}}
+.rfx-disc-spin{border-radius:50%;position:absolute;inset:0;overflow:hidden;animation:rfx-spin .7s linear infinite}
+.rfx-disc-spin img{object-fit:cover;width:100%;height:100%}
+.rfx-disc-grooves{background:repeating-radial-gradient(circle,#0000 0 2.2%,#ffffff0d 2.3% 2.45%,#0000 2.6% 4%);position:absolute;inset:0}
+.rfx-disc-gloss{background:conic-gradient(from 20deg,#fff0 0deg,#ffffff38 30deg,#fff0 70deg,#fff0 180deg,#ffffff2a 215deg,#fff0 255deg),radial-gradient(circle at 32% 26%,#ffffff40,#fff0 46%);border-radius:50%;position:absolute;inset:0}
+.rfx-disc-hole{background:radial-gradient(circle,#050608 0 34%,#d8dfe7 36% 44%,#7d8794 46% 60%,#e9eef3 62% 66%,#ffffff26 68% 100%);border-radius:50%;width:16%;height:16%;position:absolute;top:42%;left:42%;box-shadow:0 0 0 1px #0007}
+@keyframes rfx-spin{to{transform:rotate(1turn)}}
+
+/* PRODUCCIÓN · pantalla del DAW cargando la sesión */
+.rfx-daw{animation:rfx-pop calc(var(--in) * .38) cubic-bezier(.2,.9,.25,1.15) both}
+.route-fx.is-out .rfx-daw,.route-fx.is-out .rfx-msg{animation:rfx-zoom-out var(--out) cubic-bezier(.5,0,.75,0) both}
+@keyframes rfx-pop{from{opacity:0;transform:scale(.86) translateY(14px)}}
+@keyframes rfx-zoom-out{to{opacity:0;transform:scale(1.1);filter:blur(6px)}}
+.rfx-daw-body{padding:10px 14px 12px;position:relative}
+.rfx-ruler{color:#7d8794;font:600 9px/1 var(--mono);border-bottom:1px solid #ffffff14;margin:0 0 6px 64px;padding-bottom:6px;display:flex}
+.rfx-ruler span{flex:1}
+.rfx-lane{align-items:center;gap:10px;height:clamp(24px,4.4vh,34px);display:flex}
+.rfx-lane b{color:#9aa4b1;letter-spacing:.12em;font:700 9px/1 var(--mono);flex:0 0 54px}
+.rfx-lane span{background:#ffffff08;border-radius:4px;flex:1;height:72%;position:relative}
+.rfx-lane span i{left:var(--l);width:var(--w);transform-origin:0;background:repeating-linear-gradient(90deg,#0b0e13 0 1px,#0000 1px 4px),var(--chrome);border-radius:4px;position:absolute;top:0;bottom:0;box-shadow:inset 0 0 0 1px #ffffff40;animation:rfx-clip calc(var(--in) * .3) cubic-bezier(.2,.8,.2,1) calc(var(--in) * .14 + var(--j) * var(--in) * .035) both}
+.rfx-lane:nth-child(3n) span i{background:repeating-linear-gradient(90deg,#0b0e13 0 1px,#0000 1px 4px),var(--holo)}
+@keyframes rfx-clip{from{opacity:0;transform:scaleX(0)}}
+.rfx-playhead{background:#f4f6f8;width:2px;position:absolute;top:8px;bottom:8px;left:78px;box-shadow:0 0 10px #fff;animation:rfx-playhead var(--in) cubic-bezier(.4,0,.6,1) both}
+@keyframes rfx-playhead{to{transform:translateX(min(540px,calc(90vw - 100px)))}}
+.rfx-load{letter-spacing:.14em;border-top:1px solid #ffffff14;grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px 14px;font:700 10px/1 var(--mono);display:grid}
+.rfx-load b{color:#fff;font-weight:800}
+.rfx-load-bar{background:#ffffff12;border-radius:99px;grid-column:1/-1;height:6px;overflow:hidden}
+.rfx-load-bar i{transform-origin:0;background:var(--holo);border-radius:inherit;width:100%;height:100%;display:block;animation:rfx-load calc(var(--in) * .86) cubic-bezier(.45,0,.55,1) both}
+@keyframes rfx-load{from{transform:scaleX(0)}}
+
+/* IDENTIDAD · carnet holográfico escaneado */
+[data-fx=identidad]{perspective:1100px}
+.rfx-card{--w:min(420px,84vw);width:var(--w);height:calc(var(--w) / 1.586);color:#121822;background:linear-gradient(135deg,#f4f6f8 0%,#c3ccd6 34%,#eef2f5 52%,#9aa5b2 78%,#e3e8ed 100%);border-radius:calc(var(--w) * .045);flex-direction:column;gap:6%;padding:5.5%;display:flex;position:absolute;top:50%;left:50%;overflow:hidden;translate:-50% -50%;box-shadow:0 0 0 1px #fff,0 30px 70px #000c;animation:rfx-card-in calc(var(--in) * .55) cubic-bezier(.2,.85,.25,1.1) both}
+.route-fx.is-out .rfx-card{animation:rfx-card-out var(--out) cubic-bezier(.55,0,.75,.2) both}
+@keyframes rfx-card-in{from{opacity:0;transform:rotateY(-95deg) rotateX(12deg) scale(.8)}}
+@keyframes rfx-card-out{to{opacity:0;transform:rotateY(80deg) rotateX(-6deg) scale(.9) translateZ(-120px)}}
+.rfx-card-top{letter-spacing:.16em;align-items:center;gap:8px;font-size:clamp(8px,2.2vw,10px);font-weight:800;display:flex}
+.rfx-card-top img{width:18px;height:18px}
+.rfx-card-top em{opacity:.55;margin-left:auto;font-style:normal}
+.rfx-card-main{flex:1;align-items:stretch;gap:6%;display:flex}
+.rfx-card-photo{background:radial-gradient(circle at 50% 35%,#2a323d,#07090d);border-radius:8px;flex:0 0 32%;place-items:center;display:grid;box-shadow:inset 0 0 0 1px #0005}
+.rfx-card-photo img{width:60%;height:auto}
+.rfx-card-lines{flex-direction:column;justify-content:center;gap:9%;display:flex;flex:1}
+.rfx-card-lines b{letter-spacing:.04em;font-size:clamp(18px,5.4vw,28px);font-weight:900;line-height:1}
+.rfx-card-lines i{background:#1218222e;border-radius:3px;height:7px}
+.rfx-card-lines i:nth-of-type(2){width:72%}
+.rfx-card-lines i:nth-of-type(3){width:48%}
+.rfx-card-code{background:repeating-linear-gradient(90deg,#121822 0 2px,#0000 2px 4px,#121822 4px 5px,#0000 5px 9px,#121822 9px 12px,#0000 12px 14px);opacity:.7;height:12%}
+.rfx-card-holo{mix-blend-mode:overlay;opacity:.9;background:var(--holo);background-size:300% 100%;position:absolute;inset:0;animation:rfx-holo var(--in) linear both}
+@keyframes rfx-holo{from{background-position:100% 0}to{background-position:0 0}}
+.rfx-card-scan{background:linear-gradient(#0000,#bdf4ff 45%,#fff 50%,#bdf4ff 55%,#0000);height:18%;position:absolute;top:-18%;left:0;right:0;box-shadow:0 0 30px #bdf4ffaa;animation:rfx-scan calc(var(--in) * .45) ease-in-out calc(var(--in) * .42) both}
+@keyframes rfx-scan{0%{opacity:0;transform:translateY(0)}20%{opacity:1}80%{opacity:1}to{opacity:0;transform:translateY(660%)}}
+.rfx-stamp{color:#0b0e13;letter-spacing:.2em;background:var(--chrome);border-radius:99px;padding:9px 16px;font-size:10px;font-weight:900;position:absolute;top:calc(50% + min(420px,84vw) / 3.172 + 22px);left:50%;translate:-50%;box-shadow:inset 0 1px #fff,0 10px 24px #0009;animation:rfx-stamp calc(var(--in) * .2) cubic-bezier(.2,.9,.3,1.4) calc(var(--in) * .78) both}
+.route-fx.is-out .rfx-stamp{animation:rfx-fade-out calc(var(--out) * .5) both}
+@keyframes rfx-stamp{from{opacity:0;transform:scale(.6)}}
+
+/* VIDEOCLIPS · MAYDEN TV se enciende y se apaga (CRT) */
+[data-fx=videoclips] .rfx-panel{display:none}
+.rfx-tv{background:radial-gradient(80% 70% at 50% 50%,#1a1f27,#050608);position:absolute;inset:0;overflow:hidden;animation:rfx-crt-on calc(var(--in) * .45) cubic-bezier(.2,.8,.2,1) both}
+.route-fx.is-out .rfx-tv{animation:rfx-crt-off var(--out) cubic-bezier(.6,0,.4,1) both}
+@keyframes rfx-crt-on{0%{opacity:0;transform:scale(0,.004)}35%{opacity:1;transform:scale(1,.004);filter:brightness(4)}to{transform:none;filter:none}}
+@keyframes rfx-crt-off{0%{transform:none;filter:none}45%{transform:scale(1,.004);filter:brightness(3)}80%{opacity:1;transform:scale(0,.004)}to{opacity:0;transform:scale(0,.004)}}
+.rfx-noise{opacity:.32;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");position:absolute;inset:-180px;animation:rfx-noise .24s steps(4) infinite}
+@keyframes rfx-noise{25%{transform:translate(-60px,40px)}50%{transform:translate(50px,-70px)}75%{transform:translate(-30px,-20px)}to{transform:translate(70px,60px)}}
+.rfx-tracking{background:linear-gradient(#0000,#ffffff26 40%,#ffffff40 50%,#ffffff1a 60%,#0000);height:14vh;position:absolute;top:-14vh;left:0;right:0;animation:rfx-track calc(var(--in) * .7) linear calc(var(--in) * .2) both}
+@keyframes rfx-track{to{transform:translateY(130vh)}}
+.rfx-osd{color:#f4f6f8;letter-spacing:.12em;text-shadow:0 0 8px #fffa,2px 0 #ff00401f,-2px 0 #00e0ff26;flex-direction:column;gap:8px;font:800 clamp(18px,3.2vw,34px)/1 var(--mono);display:flex;position:absolute;top:clamp(80px,12vh,120px);left:5vw;animation:rfx-fade-in .01s linear calc(var(--in) * .4) both}
+.rfx-osd span+span{opacity:.8;font-size:.55em}
+.rfx-osd-play{text-align:right;align-items:flex-end;top:auto;bottom:clamp(60px,10vh,100px);left:auto;right:5vw}
+.rfx-osd-play span:first-child{animation:rfx-blink .3s steps(2) infinite}
+@keyframes rfx-blink{50%{opacity:.2}}
+
+/* MERCH · persiana cromada de MAYDEN.STORE */
+[data-fx=merch] .rfx-panel{display:none}
+.rfx-shutter{background:linear-gradient(90deg,#0006,#0000 12% 88%,#0006),repeating-linear-gradient(180deg,#e9eef3 0,#aab4c0 9px,#5d6774 18px,#cfd6de 24px,#3b434d 26px,#1a1f26 28px);position:absolute;inset:0;box-shadow:0 18px 40px #000c;animation:rfx-shutter-down var(--in) cubic-bezier(.5,0,.3,1) both}
+.route-fx.is-out .rfx-shutter{animation:rfx-shutter-up var(--out) cubic-bezier(.55,0,.25,1) calc(var(--out) * .1) both}
+@keyframes rfx-shutter-down{0%{transform:translateY(-100%)}78%{transform:translateY(1.4%)}90%{transform:translateY(-.5%)}to{transform:none}}
+@keyframes rfx-shutter-up{to{transform:translateY(-100%)}}
+.rfx-shutter-handle{background:var(--chrome);border-top:1px solid #fff;height:22px;position:absolute;bottom:0;left:0;right:0;box-shadow:inset 0 -2px #0007}
+.rfx-shutter-handle:after{content:"";background:#0b0e13;border-radius:99px;width:90px;height:7px;margin-left:-45px;position:absolute;top:7px;left:50%;box-shadow:inset 0 1px 2px #000,0 1px #fff8}
+.rfx-sign{color:#0b0e13;background:var(--bar);border:1px solid #fff;border-radius:14px;align-items:center;gap:14px;padding:14px 22px;display:flex;position:absolute;top:50%;left:50%;translate:-50% -50%;box-shadow:inset 0 1px #fff,0 0 0 5px #0b0e13,0 0 0 6px #ffffff40,0 24px 60px #000c;animation:rfx-sign-in calc(var(--in) * .3) cubic-bezier(.2,.9,.3,1.3) calc(var(--in) * .68) both}
+.route-fx.is-out .rfx-sign{animation:rfx-zoom-out calc(var(--out) * .45) cubic-bezier(.5,0,.75,0) both}
+@keyframes rfx-sign-in{from{opacity:0;transform:scale(.7) translateY(-20px)}}
+.rfx-sign img{width:34px;height:34px}
+.rfx-sign b{letter-spacing:.08em;font-size:clamp(20px,4.6vw,34px);font-weight:900}
+.rfx-sign span{color:#e9fff1;letter-spacing:.18em;background:#0b0e13;border-radius:99px;align-items:center;gap:7px;padding:7px 11px;font-size:10px;font-weight:900;display:flex}
+.rfx-sign span i{background:#46f28d;border-radius:50%;width:7px;height:7px;box-shadow:0 0 10px #46f28d;animation:rfx-flicker calc(var(--in) * .3) steps(1) calc(var(--in) * .7) both}
+@keyframes rfx-flicker{0%,40%{opacity:.15}20%,60%,to{opacity:1}}
+
+/* CONTACTO · ventana MAYDEN.MSG */
+.rfx-msg{width:min(460px,88vw);animation:rfx-pop calc(var(--in) * .32) cubic-bezier(.2,.9,.25,1.2) both}
+.rfx-msg-body{background:radial-gradient(120% 90% at 50% 0,#151b23,#07090d);flex-direction:column;gap:12px;min-height:190px;padding:22px 18px 16px;display:flex}
+.rfx-bubble{border-radius:18px;max-width:78%;padding:12px 16px;font-size:14px;font-weight:700;animation:rfx-bubble calc(var(--in) * .18) cubic-bezier(.2,.9,.3,1.3) both}
+.rfx-bubble-in{color:#e9eef4;background:#1d242e;border:1px solid #ffffff1c;border-bottom-left-radius:6px;align-self:flex-start;animation-delay:calc(var(--in) * .18)}
+.rfx-bubble-me{color:#0b0e13;background:var(--bar);border-bottom-right-radius:6px;align-self:flex-end;transform-origin:100% 100%;box-shadow:inset 0 1px #fff;animation-delay:calc(var(--in) * .5)}
+@keyframes rfx-bubble{from{opacity:0;transform:scale(.6) translateY(10px)}}
+.rfx-typing{gap:5px;display:flex}
+.rfx-typing i{background:#c9d1da;border-radius:50%;width:7px;height:7px;animation:rfx-typing .5s ease-in-out infinite alternate}
+.rfx-typing i:nth-child(2){animation-delay:.12s}
+.rfx-typing i:nth-child(3){animation-delay:.24s}
+@keyframes rfx-typing{to{opacity:.3;transform:translateY(-4px)}}
+.rfx-msg-status{color:#9fe9ff;letter-spacing:.18em;align-self:flex-end;font:800 9px/1 var(--mono);animation:rfx-fade-in calc(var(--in) * .12) ease-out calc(var(--in) * .74) both}
+
+.rfx-bar span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media (max-width:520px){.rfx-bar em{display:none}}
+@media (prefers-reduced-motion:reduce){.route-fx{display:none}}
