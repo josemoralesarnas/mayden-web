@@ -282,43 +282,48 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   }
   if (position) position.textContent = String(activeProject + 1).padStart(2, '0');
   if (total) total.textContent = String(projectEntries.length).padStart(2, '0');
+  const farPrevious = projectEntries[(activeProject - 2 + projectEntries.length * 2) % projectEntries.length];
+  const farNext = projectEntries[(activeProject + 2) % projectEntries.length];
   const sideDiscs = [
-    { disc: document.querySelector('.project-side--left'), image: document.querySelector('.project-side--left img'), project: previous, label: 'Anterior' },
-    { disc: document.querySelector('.project-side--right'), image: document.querySelector('.project-side--right img'), project: next, label: 'Siguiente' }
-  ].filter((side) => side.disc && side.image);
+    { slot: -2, disc: document.querySelector('.project-side--far-left'), project: farPrevious, label: 'Dos atrás' },
+    { slot: -1, disc: document.querySelector('.project-side--left'), project: previous, label: 'Anterior' },
+    { slot: 1, disc: document.querySelector('.project-side--right'), project: next, label: 'Siguiente' },
+    { slot: 2, disc: document.querySelector('.project-side--far-right'), project: farNext, label: 'Dos adelante' }
+  ].map((side) => ({ ...side, image: side.disc?.querySelector('img') })).filter((side) => side.disc && side.image);
   const updateSideArtwork = () => sideDiscs.forEach(({ image, project: sideProject, label }) => {
     image.decoding = 'sync';
     image.src = sideProject.thumb || sideProject.image;
     image.alt = `${label}: ${sideProject.title}`;
   });
-  // FLIP: antes de cambiar nada se mide dónde está cada disco, para que el nuevo central arranque
-  // justo donde estaba el lateral pulsado y el antiguo central se deslice desde el centro.
+  // FLIP en órbita: antes de cambiar nada se mide dónde está cada disco. Cada uno arranca desde el
+  // sitio que ocupaba el disco cuyo contenido hereda (todos avanzan una posición por la órbita) y el
+  // que aparece por el extremo entra con un fundido.
   const flip = animateDisc && animateSides && projectLink && !detailsWereOpen ? (() => {
     const center = projectLink.getBoundingClientRect();
-    const from = document.querySelector(movement < 0 ? '.project-side--left' : '.project-side--right');
-    const to = document.querySelector(movement < 0 ? '.project-side--right' : '.project-side--left');
-    if (!from || !to || !center.width) return null;
-    const a = from.getBoundingClientRect();
-    const b = to.getBoundingClientRect();
+    if (!center.width) return null;
+    const slots = { 0: { disc: projectLink, rect: center } };
+    sideDiscs.forEach(({ slot, disc }) => { slots[slot] = { disc, rect: disc.getBoundingClientRect() }; });
     const cx = (r) => r.left + r.width / 2;
     const cy = (r) => r.top + r.height / 2;
-    return {
-      x: cx(a) - cx(center), y: cy(a) - cy(center), s: Math.max(0.5, Math.min(1.2, a.height / center.height)),
-      ry: from.style.getPropertyValue('--disc-ry') || '0deg', rx: from.style.getPropertyValue('--disc-rx') || '9deg',
-      to, back: cx(center) - cx(b), backY: cy(center) - cy(b), backS: Math.max(0.6, Math.min(2, center.height / b.height)), enter: from
+    const dir = movement < 0 ? -1 : 1;
+    const delta = (k) => {
+      const here = slots[k].rect;
+      const src = slots[k + movement];
+      if (!src || !src.rect.width) return { x: dir * 140, y: dir * 90, s: 0.85, op: 0 };
+      return { x: cx(src.rect) - cx(here), y: cy(src.rect) - cy(here), s: Math.max(0.4, Math.min(2.5, src.rect.height / here.height)), op: 1, src: src.disc };
     };
+    const main = delta(0);
+    return { delta, main, ry: main.src?.style.getPropertyValue('--disc-ry') || '0deg', rx: main.src?.style.getPropertyValue('--disc-rx') || '9deg' };
   })() : null;
-  sideDiscs.forEach(({ disc }) => {
-    disc.style.removeProperty('--slide-from');
-    disc.style.removeProperty('--slide-op');
-    disc.style.removeProperty('--slide-from-y');
-    disc.style.removeProperty('--slide-scale');
-    if (flip && disc === flip.to) {
-      disc.style.setProperty('--slide-from', `${flip.back.toFixed(1)}px`);
-      disc.style.setProperty('--slide-from-y', `${flip.backY.toFixed(1)}px`);
-      disc.style.setProperty('--slide-scale', flip.backS.toFixed(3));
+  sideDiscs.forEach(({ disc, slot }) => {
+    ['--slide-from', '--slide-op', '--slide-from-y', '--slide-scale'].forEach((name) => disc.style.removeProperty(name));
+    if (flip) {
+      const d = flip.delta(slot);
+      disc.style.setProperty('--slide-from', `${d.x.toFixed(1)}px`);
+      disc.style.setProperty('--slide-from-y', `${d.y.toFixed(1)}px`);
+      disc.style.setProperty('--slide-scale', d.s.toFixed(3));
+      disc.style.setProperty('--slide-op', String(d.op));
     }
-    if (flip && disc === flip.enter) { disc.style.setProperty('--slide-from', `${(movement < 0 ? -1 : 1) * 160}px`); disc.style.setProperty('--slide-op', '0'); }
     disc.classList.remove('is-exiting', 'is-entering', 'is-shifting');
     disc.dataset.direction = movement < 0 ? 'previous' : 'next';
   });
@@ -333,9 +338,9 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   if (projectLink && animateDisc) {
     projectLink.dataset.direction = movement < 0 ? 'previous' : 'next';
     if (flip) {
-      projectLink.style.setProperty('--flip-x', `${flip.x.toFixed(1)}px`);
-      projectLink.style.setProperty('--flip-y', `${flip.y.toFixed(1)}px`);
-      projectLink.style.setProperty('--flip-s', flip.s.toFixed(3));
+      projectLink.style.setProperty('--flip-x', `${flip.main.x.toFixed(1)}px`);
+      projectLink.style.setProperty('--flip-y', `${flip.main.y.toFixed(1)}px`);
+      projectLink.style.setProperty('--flip-s', Math.max(0.5, Math.min(1.2, flip.main.s)).toFixed(3));
       projectLink.style.setProperty('--flip-ry', flip.ry);
       projectLink.style.setProperty('--flip-rx', flip.rx);
     } else ['--flip-x', '--flip-y', '--flip-s', '--flip-ry', '--flip-rx'].forEach((name) => projectLink.style.removeProperty(name));
@@ -346,6 +351,7 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   if (detailsWereOpen) playProjectPreview(project);
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
+document.querySelectorAll('[data-project-far]').forEach((button) => button.addEventListener('click', () => { const step = Number(button.dataset.projectFar); renderProject(activeProject + step, step); }));
 document.querySelectorAll('[data-project-side]').forEach((button) => button.addEventListener('click', () => { const direction = button.dataset.projectSide === 'next' ? 1 : -1; renderProject(activeProject + direction, direction); }));
 window.addEventListener('keydown', (event) => {
   const home = document.querySelector('#inicio');
@@ -732,7 +738,9 @@ document.querySelectorAll('.project-side').forEach((disc) => {
   const discs = [
     { el: document.querySelector('.project-side--left'), seed: 1.7, amp: 1, rest: 16 },
     { el: document.querySelector('.project-disc-link'), seed: 4.2, amp: 0.4, rest: -5, main: true },
-    { el: document.querySelector('.project-side--right'), seed: 7.9, amp: 1.1, rest: -16 }
+    { el: document.querySelector('.project-side--right'), seed: 7.9, amp: 1.1, rest: -16 },
+    { el: document.querySelector('.project-side--far-left'), seed: 2.9, amp: 1.2, rest: 22 },
+    { el: document.querySelector('.project-side--far-right'), seed: 6.1, amp: 1.2, rest: -22 }
   ].filter((disc) => disc.el);
   const hero = document.querySelector('#inicio');
   if (!discs.length || !hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

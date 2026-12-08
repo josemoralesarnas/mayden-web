@@ -1707,3 +1707,15 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-side--left{margin-top:-41%}
 .project-side--right{margin-top:-19%}}
 @media (max-width:460px){.hero:not(.project-details-open) .project-disc-stage{width:130vw;top:54%}}
+/* Órbita: dos discos más asomando por los extremos de la diagonal (más pequeños, lejanos y oscuros) */
+@media (min-width:761px){.project-side--left{left:-17%}
+.project-side--right{right:-17%}}
+.project-side--far{z-index:0!important;width:34%!important}
+.project-side--far>img{filter:brightness(.5) saturate(.8)!important}
+.project-side--far:hover>img{filter:brightness(.75) saturate(.9)!important}
+.project-side--far-left,.project-side--far-left:hover{left:-35%;right:auto;margin-top:-48%;transform:perspective(1600px) rotateZ(-4deg) rotateY(calc(var(--disc-ry) + var(--tilt-y,0deg) - var(--idle-y))) rotateX(calc(var(--disc-rx) - var(--tilt-x,0deg) + var(--idle-x))) translateZ(0)!important}
+.project-side--far-right,.project-side--far-right:hover{right:-35%;left:auto;margin-top:13%;transform:perspective(1600px) rotateZ(-4deg) rotateY(calc(var(--disc-ry) + var(--tilt-y,0deg) + var(--idle-y))) rotateX(calc(var(--disc-rx) - var(--tilt-x,0deg) - var(--idle-x))) translateZ(0)!important}
+.hero.project-details-open .project-side--far{opacity:0!important;pointer-events:none}
+@media (max-width:760px){.project-side--far{width:32%!important}
+.project-side--far-left,.project-side--far-left:hover{left:-12%;margin-top:-58%}
+.project-side--far-right,.project-side--far-right:hover{right:-12%;margin-top:24%}}
