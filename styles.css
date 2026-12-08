@@ -1721,3 +1721,14 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-side--far-right,.project-side--far-right:hover{right:-12%;margin-top:24%}}
 /* Arrastre en diagonal: los discos siguen la línea de la órbita (--drag-y lo calcula JS con la pendiente) */
 .project-disc-link,.project-side{translate:calc(var(--drag-x,0px) + var(--fx,0px)) calc(var(--drag-y,0px) + var(--fy,0px))}
+/* Órbita según la referencia: fila en diagonal ascendente (abajo-izquierda → arriba-derecha), discos solapados,
+   más pequeños hacia abajo-izquierda (se alejan) y algo mayores hacia arriba-derecha (se acercan) */
+.hero:not(.project-details-open) .project-disc-link{margin-top:0}
+.project-side--far-left,.project-side--far-left:hover{width:32%!important;left:-34%!important;right:auto!important;margin-top:16%!important}
+.project-side--left,.project-side--left:hover{width:44%!important;left:-6%!important;right:auto!important;margin-top:-6%!important}
+.project-side--right,.project-side--right:hover{width:54%!important;left:59%!important;right:auto!important;margin-top:-44%!important}
+.project-side--far-right,.project-side--far-right:hover{width:56%!important;left:96%!important;right:auto!important;margin-top:-63%!important}
+.project-side--far-left{z-index:0!important}
+.project-side--left{z-index:1!important}
+.project-side--right{z-index:1!important}
+.project-side--far-right{z-index:0!important}
