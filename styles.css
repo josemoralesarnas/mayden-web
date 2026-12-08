@@ -1750,3 +1750,8 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .hero.project-details-open .disc-track{opacity:0;pointer-events:none;transition:opacity .4s}
 .disc-track{transition:opacity .4s}
 .track-disc.no-fade,.project-disc-stage.is-swiping .track-disc.no-fade{transition:transform .9s cubic-bezier(.22,.72,.16,1),filter .6s}
+.track-disc.is-album,.project-disc-link.is-album .project-disc-rotor{background:radial-gradient(circle,#0000 0 35.5%,#0b0b0d 36% 37.5%,#0000 38%),conic-gradient(from 20deg,#ffffff00 0deg,#ffffff2e 30deg,#ffffff00 70deg,#ffffff00 180deg,#ffffff26 215deg,#ffffff00 255deg),repeating-radial-gradient(circle,#141416 0 1.1px,#09090a 1.1px 2.4px),#0c0c0e;box-shadow:0 30px 50px #000a,0 8px 16px #0007,inset 0 0 0 1px #ffffff55,inset 0 0 0 3px #000}
+.track-disc.is-album{padding:15%}
+.project-disc-link.is-album .project-disc-art{scale:.7}
+.project-disc-link.is-album .project-disc-hole,.track-disc.is-album .track-disc-hole{scale:.8}
+.hero.site-view{overflow:clip}

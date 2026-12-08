@@ -185,6 +185,16 @@ const previewKeyForTitle = (title) => title.toLocaleLowerCase('es')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '');
+// Fechas de salida exactas conocidas (Deezer). El resto se ordena por el año que pone la web.
+const RELEASE_DATES = {
+  'PLEGARIA': '2026-10-30',
+  'NO TE VOY A OLVIDAR': '2026-05-22',
+  'YŌKAI': '2024-08-09',
+  'DAITŌ': '2024-08-02',
+  'KAMIKAZE': '2024-07-26',
+  'BESTOF2000.MP3 — SPED UP': '2024-05-03',
+  'BESTOF2000.MP3': '2024-05-02'
+};
 const projectEntries = [
   ...[...document.querySelectorAll('#single-carousel .single')].map((card) => ({
     title: card.querySelector('.single-title')?.textContent.trim() || '',
@@ -208,9 +218,13 @@ const projectEntries = [
   }))
 ].map((entry) => ({ ...entry, thumb: entry.image, image: entry.image.replace(/-480\.webp$/, '.webp') }))
  .filter((entry) => entry.title && entry.image && entry.href !== '#')
- .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, 'es'));
-const featuredIndex = projectEntries.findIndex((entry) => entry.title.toLocaleUpperCase('es') === 'PLEGARIA');
-if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredIndex, 1));
+ .map((entry, htmlOrder) => ({ ...entry, htmlOrder }))
+ .sort((a, b) => {
+   // Orden cronológico, del más reciente (izquierda) al más antiguo (derecha). Con fecha exacta
+   // conocida se usa; si no, el año de la web y, dentro del año, el orden en que aparece en la web.
+   const key = (e) => RELEASE_DATES[e.title.toLocaleUpperCase('es')] || `${e.year || 0}-00-00`;
+   return key(b).localeCompare(key(a)) || a.htmlOrder - b.htmlOrder;
+ });
 let activeProject = 0;
 // Pila de discos: un disco real por proyecto, colocado según su distancia al seleccionado. Al cambiar,
 // cada disco se desliza a su nuevo sitio con una transición CSS (sin cambiar portadas), así se ve que
@@ -255,6 +269,7 @@ const updateDiscTrack = () => {
     }
     item.classList.toggle('is-hidden', hidden);
     item.classList.toggle('is-current', k === 0);
+    item.classList.toggle('is-album', projectEntries[i].kind === 'ÁLBUM');
     item.tabIndex = hidden ? -1 : 0;
   });
 };
@@ -403,6 +418,7 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   }
   if (detailsWereOpen) playProjectPreview(project);
   updateDiscTrack();
+  document.querySelector('.project-disc-link')?.classList.toggle('is-album', project.kind === 'ÁLBUM');
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
 document.querySelectorAll('[data-project-far]').forEach((button) => button.addEventListener('click', () => { const step = Number(button.dataset.projectFar); renderProject(activeProject + step, step); }));
@@ -1111,3 +1127,6 @@ document.querySelectorAll('.yt-facade').forEach((facade) => {
     iframe.focus();
   }, { once: true });
 });
+// La pila de discos sobresale por los lados: si el navegador intenta desplazar el inicio en
+// horizontal (foco o scrollIntoView sobre un disco lejano) se devuelve a su sitio.
+document.querySelector('#inicio')?.addEventListener('scroll', (event) => { if (event.currentTarget.scrollLeft) event.currentTarget.scrollLeft = 0; });
