@@ -1719,3 +1719,5 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 @media (max-width:760px){.project-side--far{width:32%!important}
 .project-side--far-left,.project-side--far-left:hover{left:-12%;margin-top:-58%}
 .project-side--far-right,.project-side--far-right:hover{right:-12%;margin-top:24%}}
+/* Arrastre en diagonal: los discos siguen la línea de la órbita (--drag-y lo calcula JS con la pendiente) */
+.project-disc-link,.project-side{translate:calc(var(--drag-x,0px) + var(--fx,0px)) calc(var(--drag-y,0px) + var(--fy,0px))}

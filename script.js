@@ -560,9 +560,13 @@ if (interactiveDisc && projectStage) {
   let swipeShift = 0;
   let swipeAnim = 0;
   let samples = [];
+  // Pendiente de la diagonal de la órbita: al arrastrar, los discos bajan/suben a la vez que se
+  // desplazan en horizontal, siguiendo la línea en la que están colocados.
+  let dragSlope = 0;
   const setDrag = (x) => {
     dragX = x;
     projectStage.style.setProperty('--drag-x', `${x.toFixed(1)}px`);
+    projectStage.style.setProperty('--drag-y', `${(x * dragSlope).toFixed(1)}px`);
   };
   const setSwiping = (on) => {
     projectStage.classList.toggle('is-swiping', on);
@@ -607,6 +611,12 @@ if (interactiveDisc && projectStage) {
     const sideRect = document.querySelector('.project-side--right')?.getBoundingClientRect();
     const measured = sideRect ? Math.abs((sideRect.left + sideRect.width / 2) - (linkRect.left + linkRect.width / 2)) : 0;
     swipeStep = measured > 80 ? measured : window.innerWidth * 0.6;
+    const leftRect = document.querySelector('.project-side--left')?.getBoundingClientRect();
+    if (sideRect && leftRect) {
+      const dx = (sideRect.left + sideRect.width / 2) - (leftRect.left + leftRect.width / 2);
+      const dy = (sideRect.top + sideRect.height / 2) - (leftRect.top + leftRect.height / 2);
+      dragSlope = Math.abs(dx) > 40 ? Math.max(-1, Math.min(1, dy / dx)) : 0;
+    }
   };
   const detailsOpen = () => projectHero?.classList.contains('project-details-open');
   // Escritorio: arrastrar con el ratón funciona igual que el dedo (bucle infinito con inercia).
