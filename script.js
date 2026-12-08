@@ -438,6 +438,7 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   const caseLink = document.querySelector('.project-disc-link');
   if (caseLink && !caseLink.querySelector('.album-case')) caseLink.insertAdjacentHTML('beforeend', '<span class="album-case" aria-hidden="true"></span><span class="album-case-tab" aria-hidden="true"></span>');
   caseLink?.classList.toggle('is-album', project.kind === 'ÁLBUM');
+  syncAlbumUnbox();
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
 document.querySelectorAll('[data-project-far]').forEach((button) => button.addEventListener('click', () => { const step = Number(button.dataset.projectFar); renderProject(activeProject + step, step); }));
@@ -517,8 +518,14 @@ const preloadAllProjectArt = async () => {
 };
 preloadAllProjectArt();
 
+// Álbumes: con la ficha abierta el disco sale del estuche (y vuelve a entrar al cerrarla).
+function syncAlbumUnbox() {
+  const open = projectHero?.classList.contains('project-details-open');
+  projectLink?.classList.toggle('is-unboxed', Boolean(open && projectLink.classList.contains('is-album')));
+};
 const setProjectDetailsOpen = (open) => {
   projectHero?.classList.toggle('project-details-open', open);
+  syncAlbumUnbox();
   projectLink?.setAttribute('aria-expanded', String(open));
   if (open) window.requestAnimationFrame(fitProjectInfoTitle);
 };
