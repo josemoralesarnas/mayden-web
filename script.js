@@ -207,6 +207,7 @@ const RELEASE_DATES = {
   'SALIR': '2021-05-24',
   'HATE ME NOW': '2021-05-07',
   'MADNESS': '2021-01-08',
+  'FRIDA KAHLO (ESPAÑOL)': '2020-07-06',
   'FRIDA KAHLO': '2020-04-10'
 };
 const projectEntries = [
