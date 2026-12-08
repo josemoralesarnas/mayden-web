@@ -212,6 +212,52 @@ const projectEntries = [
 const featuredIndex = projectEntries.findIndex((entry) => entry.title.toLocaleUpperCase('es') === 'PLEGARIA');
 if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredIndex, 1));
 let activeProject = 0;
+// Pila de discos: un disco real por proyecto, colocado según su distancia al seleccionado. Al cambiar,
+// cada disco se desliza a su nuevo sitio con una transición CSS (sin cambiar portadas), así se ve que
+// hay muchos discos y el movimiento es continuo. El seleccionado lo pinta el disco grande central.
+const discTrack = { el: null, items: [] };
+const TRACK_X = [0, 0.37, 0.56, 0.69, 0.78, 0.84, 0.88];
+const TRACK_S = [1, 0.8, 0.65, 0.53, 0.44, 0.37, 0.31];
+const updateDiscTrack = () => {
+  const stage = document.querySelector('.project-disc-stage');
+  if (!stage || !projectEntries.length) return;
+  if (!discTrack.el) {
+    discTrack.el = document.createElement('div');
+    discTrack.el.className = 'disc-track';
+    discTrack.items = projectEntries.map((entry, i) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'track-disc';
+      item.setAttribute('aria-label', entry.title);
+      item.innerHTML = `<img alt="" src="${entry.thumb || entry.image}" width="480" height="480" decoding="async" loading="lazy"><span class="track-disc-hole" aria-hidden="true"></span>`;
+      item.addEventListener('click', () => renderProject(i, i - activeProject));
+      discTrack.el.append(item);
+      return item;
+    });
+    stage.prepend(discTrack.el);
+  }
+  discTrack.items.forEach((item, i) => {
+    const k = i - activeProject;
+    const n = Math.min(Math.abs(k), TRACK_X.length - 1);
+    const sign = Math.sign(k);
+    const hidden = k === 0 || Math.abs(k) >= TRACK_X.length;
+    item.style.setProperty('--tx', `${(sign * TRACK_X[n] / 0.6 * 100).toFixed(2)}%`);
+    item.style.setProperty('--ts', TRACK_S[n]);
+    item.style.setProperty('--tr', `${sign * -24}deg`);
+    item.style.setProperty('--tb', (1 - 0.12 * n).toFixed(2));
+    item.style.zIndex = String(20 - Math.abs(k));
+    // El disco que sale del centro (o entra en él) cambia de sitio con el disco principal: se
+    // enciende/apaga al instante para que no haya un fundido fantasma; solo los extremos se funden.
+    const wasCurrent = item.classList.contains('is-current');
+    if (wasCurrent !== (k === 0)) {
+      item.classList.add('no-fade');
+      requestAnimationFrame(() => requestAnimationFrame(() => item.classList.remove('no-fade')));
+    }
+    item.classList.toggle('is-hidden', hidden);
+    item.classList.toggle('is-current', k === 0);
+    item.tabIndex = hidden ? -1 : 0;
+  });
+};
 // Portadas ya descodificadas: se guardan las imágenes para que el navegador no las descarte y el
 // cambio de disco pinte la nueva portada en el primer fotograma (sin ver la anterior ni un hueco).
 const warmCovers = new Map();
@@ -233,7 +279,9 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   if (!projectEntries.length || !projectTitle || !projectCover) return;
   const detailsWereOpen = projectHero?.classList.contains('project-details-open');
   stopProjectPreview();
-  activeProject = (index + projectEntries.length) % projectEntries.length;
+  // Lista lineal (no da la vuelta): antes del primero y después del último no hay nada.
+  if (index < 0 || index >= projectEntries.length) return false;
+  activeProject = index;
   const project = projectEntries[activeProject];
   const previous = projectEntries[(activeProject - 1 + projectEntries.length) % projectEntries.length];
   const next = projectEntries[(activeProject + 1) % projectEntries.length];
@@ -312,7 +360,12 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
       if (!src || !src.rect.width) return { x: dir * 140, y: dir * 90, s: 0.85, op: 0 };
       return { x: cx(src.rect) - cx(here), y: cy(src.rect) - cy(here), s: Math.max(0.4, Math.min(2.5, src.rect.height / here.height)), op: 1, src: src.disc };
     };
-    const main = delta(0);
+    let main = delta(0);
+    const trackSrc = discTrack.items[activeProject];
+    if (trackSrc) {
+      const r = trackSrc.getBoundingClientRect();
+      if (r.width) main = { x: cx(r) - cx(center), y: cy(r) - cy(center), s: r.height / center.height, op: 1, src: null };
+    }
     return { delta, main, ry: main.src?.style.getPropertyValue('--disc-ry') || '0deg', rx: main.src?.style.getPropertyValue('--disc-rx') || '9deg' };
   })() : null;
   sideDiscs.forEach(({ disc, slot }) => {
@@ -349,6 +402,7 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
     projectLink.classList.add('is-changing');
   }
   if (detailsWereOpen) playProjectPreview(project);
+  updateDiscTrack();
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
 document.querySelectorAll('[data-project-far]').forEach((button) => button.addEventListener('click', () => { const step = Number(button.dataset.projectFar); renderProject(activeProject + step, step); }));
@@ -564,6 +618,8 @@ if (interactiveDisc && projectStage) {
   // desplazan en horizontal, siguiendo la línea en la que están colocados.
   let dragSlope = 0;
   const setDrag = (x) => {
+    // En los extremos de la lista el arrastre ofrece resistencia (no hay más discos por ese lado).
+    if ((activeProject === 0 && x > 0) || (activeProject === projectEntries.length - 1 && x < 0)) x *= 0.35;
     dragX = x;
     projectStage.style.setProperty('--drag-x', `${x.toFixed(1)}px`);
     projectStage.style.setProperty('--drag-y', `${(x * dragSlope).toFixed(1)}px`);
@@ -573,8 +629,9 @@ if (interactiveDisc && projectStage) {
     interactiveDisc.classList.toggle('is-dragging', on);
   };
   const stepTo = (direction) => {
-    renderProject(activeProject + direction, direction, false, false);
+    if (renderProject(activeProject + direction, direction, false, false) === false) return false;
     setDrag(dragX + direction * swipeStep);
+    return true;
   };
   const settle = (velocity, forcedSteps = null) => {
     // velocity en px/ms. Destino: el disco más cercano a donde iría con esa inercia.
@@ -584,6 +641,7 @@ if (interactiveDisc && projectStage) {
     let steps = forcedSteps ?? Math.round(-projected / swipeStep);
     if (forcedSteps == null && steps === 0 && Math.abs(velocity) > 0.45) steps = velocity < 0 ? 1 : -1;
     steps = Math.max(-3, Math.min(3, steps));
+    steps = Math.max(-activeProject, Math.min(projectEntries.length - 1 - activeProject, steps));
     let target = -steps * swipeStep;
     let v = velocity * 1000;
     const omega = 13;
@@ -594,8 +652,8 @@ if (interactiveDisc && projectStage) {
       v += (omega * omega * (target - dragX) - 2 * omega * v) * dt;
       let x = dragX + v * dt;
       setDrag(x);
-      while (dragX <= -swipeStep * 0.5 && target < 0) { stepTo(1); target += swipeStep; x = dragX; }
-      while (dragX >= swipeStep * 0.5 && target > 0) { stepTo(-1); target -= swipeStep; x = dragX; }
+      while (dragX <= -swipeStep * 0.5 && target < 0) { if (!stepTo(1)) { target = 0; break; } target += swipeStep; x = dragX; }
+      while (dragX >= swipeStep * 0.5 && target > 0) { if (!stepTo(-1)) { target = 0; break; } target -= swipeStep; x = dragX; }
       if (Math.abs(target - dragX) < 0.4 && Math.abs(v) < 8) {
         setDrag(0);
         swipeAnim = 0;
@@ -607,16 +665,10 @@ if (interactiveDisc && projectStage) {
     swipeAnim = window.requestAnimationFrame(tick);
   };
   const measureStep = () => {
-    const linkRect = interactiveDisc.getBoundingClientRect();
-    const sideRect = document.querySelector('.project-side--right')?.getBoundingClientRect();
-    const measured = sideRect ? Math.abs((sideRect.left + sideRect.width / 2) - (linkRect.left + linkRect.width / 2)) : 0;
-    swipeStep = measured > 80 ? measured : window.innerWidth * 0.6;
-    const leftRect = document.querySelector('.project-side--left')?.getBoundingClientRect();
-    if (sideRect && leftRect) {
-      const dx = (sideRect.left + sideRect.width / 2) - (leftRect.left + leftRect.width / 2);
-      const dy = (sideRect.top + sideRect.height / 2) - (leftRect.top + leftRect.height / 2);
-      dragSlope = Math.abs(dx) > 40 ? Math.max(-1, Math.min(1, dy / dx)) : 0;
-    }
+    // Un paso = distancia entre el disco central y el siguiente de la pila lineal.
+    const stageWidth = projectStage.getBoundingClientRect().width;
+    swipeStep = stageWidth > 0 ? stageWidth * TRACK_X[1] : window.innerWidth * 0.6;
+    dragSlope = 0;
   };
   const detailsOpen = () => projectHero?.classList.contains('project-details-open');
   // Escritorio: arrastrar con el ratón funciona igual que el dedo (bucle infinito con inercia).
@@ -643,8 +695,8 @@ if (interactiveDisc && projectStage) {
     samples.push({ x: event.clientX, t: event.timeStamp });
     if (samples.length > 6) samples.shift();
     setDrag(deltaX + mouseDrag.shift * swipeStep);
-    while (dragX <= -swipeStep * 0.5) { mouseDrag.shift += 1; stepTo(1); }
-    while (dragX >= swipeStep * 0.5) { mouseDrag.shift -= 1; stepTo(-1); }
+    while (dragX <= -swipeStep * 0.5) { if (!stepTo(1)) break; mouseDrag.shift += 1; }
+    while (dragX >= swipeStep * 0.5) { if (!stepTo(-1)) break; mouseDrag.shift -= 1; }
   });
   const releaseVelocity = (now) => {
     const recent = samples.filter((sample) => now - sample.t < 120);
@@ -682,8 +734,8 @@ if (interactiveDisc && projectStage) {
       if (swipeAnim) { window.cancelAnimationFrame(swipeAnim); swipeAnim = 0; }
       if (!projectStage.classList.contains('is-swiping')) { measureStep(); setSwiping(true); }
       setDrag(dragX - event.deltaX * scale);
-      while (dragX <= -swipeStep * 0.5) stepTo(1);
-      while (dragX >= swipeStep * 0.5) stepTo(-1);
+      while (dragX <= -swipeStep * 0.5) { if (!stepTo(1)) break; }
+      while (dragX >= swipeStep * 0.5) { if (!stepTo(-1)) break; }
       window.clearTimeout(wheelIdle);
       wheelIdle = window.setTimeout(() => settle(0), 140);
       return;
@@ -719,8 +771,8 @@ if (interactiveDisc && projectStage) {
     samples.push({ x: touchX, t: event.timeStamp });
     if (samples.length > 6) samples.shift();
     setDrag(deltaX + swipeShift * swipeStep);
-    while (dragX <= -swipeStep * 0.5) { swipeShift += 1; stepTo(1); }
-    while (dragX >= swipeStep * 0.5) { swipeShift -= 1; stepTo(-1); }
+    while (dragX <= -swipeStep * 0.5) { if (!stepTo(1)) break; swipeShift += 1; }
+    while (dragX >= swipeStep * 0.5) { if (!stepTo(-1)) break; swipeShift -= 1; }
   }, { passive: false });
   projectStage.addEventListener('touchend', (event) => {
     if (!touchSwiping) return;
