@@ -33,6 +33,22 @@ const MERCH_PRODUCTS = [
     link: 'https://buy.stripe.com/fZu4gAdRG6mT1Dyf6R2Ji02',
   },
 ];
+// Camiseta YōKAI: falta precio, tallas y enlace de Stripe (se rellenan cuando Mayden los pase)
+MERCH_PRODUCTS.push({
+  id: 'tee-yokai',
+  name: 'Camiseta YōKAI',
+  title: 'YōKAI Tee',
+  subtitle: 'Camiseta negra · Portada del álbum',
+  description: 'Camiseta negra con la portada de YōKAI en grande en el centro del pecho.',
+  price: null,
+  shipping: 5,
+  specs: [['Color', 'Negro'], ['Estampado', 'Portada YōKAI'], ['Disponibilidad', 'Muy pronto'], ['Envío', 'Correos · España']],
+  images: [],
+  mockup: 'tee-cover',
+  cover: 'assets/web/Yokai - cover.webp',
+  sizes: [],
+  link: '',
+});
 const MERCH_TEASERS = [
   { mockup: 'tee-jp', name: 'Camiseta 冥伝' },
   { mockup: 'pendant', name: 'Colgante estrella' },
@@ -61,7 +77,8 @@ const MERCH_TEASERS = [
     pendant: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="2.4" stroke-dasharray="4 2.5" stroke-linecap="round" d="M40 18q60 120 60 120M160 18q-60 120-60 120"/><circle cx="100" cy="140" r="5" fill="none" stroke="url(#mrc-chrome)" stroke-width="3"/><image href="${STAR}" x="62" y="142" width="76" height="76"/>`,
     tote: `<path fill="none" stroke="url(#mrc-chrome)" stroke-width="7" stroke-linecap="round" d="M72 76q0-56 28-56t28 56"/><path fill="#cfc9bb" stroke="#ffffff70" stroke-width="1.4" d="M38 72h124l8 134H30z"/><image href="${STAR}" x="70" y="104" width="60" height="60"/>`,
   };
-  const garmentSvg = (type) => `<svg class="mrc-garment" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="mrc-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252b35"/><stop offset=".55" stop-color="#11151b"/><stop offset="1" stop-color="#1b2029"/></linearGradient><linearGradient id="mrc-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb8c5"/><stop offset=".55" stop-color="#6f7a88"/><stop offset="1" stop-color="#e8edf2"/></linearGradient></defs>${garments[type] || garments.tee}</svg>`;
+  const teeCover = (cover) => `<path fill="#0b0d11" stroke="#ffffff3a" stroke-width="1.4" stroke-linejoin="round" d="M72 24q28 14 56 0l42 18 20 42-30 13-9-17v122H49V80l-9 17-30-13 20-42z"/><path ${seams} d="M72 24q28 26 56 0"/><image href="${cover}" x="63" y="54" width="74" height="74" preserveAspectRatio="xMidYMid slice"/><rect x="63" y="54" width="74" height="74" fill="none" stroke="#0006"/>`;
+  const garmentSvg = (type, item = {}) => type === 'tee-cover' ? `<svg class="mrc-garment" viewBox="0 0 200 220" aria-hidden="true">${teeCover(esc(item.cover || ''))}</svg>` : `<svg class="mrc-garment" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="mrc-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252b35"/><stop offset=".55" stop-color="#11151b"/><stop offset="1" stop-color="#1b2029"/></linearGradient><linearGradient id="mrc-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aeb8c5"/><stop offset=".55" stop-color="#6f7a88"/><stop offset="1" stop-color="#e8edf2"/></linearGradient></defs>${garments[type] || garments.tee}</svg>`;
 
   // CD en HTML/CSS: caja con portada + disco que sale y gira
   const cdObject = (p) => `<div class="mrc-cd" role="img" aria-label="${esc(p.name)}: caja de CD con su disco">
@@ -75,7 +92,7 @@ const MERCH_TEASERS = [
       const [main, alt] = imgs;
       return `<div class="mrc-photo${alt ? ' has-alt' : ''}"><img src="${esc(main)}" alt="${esc(p.name)}" decoding="async">${alt ? `<img class="mrc-alt" src="${esc(alt)}" alt="" decoding="async">` : ''}</div>`;
     }
-    return p.mockup === 'cd' ? cdObject(p) : garmentSvg(p.mockup);
+    return p.mockup === 'cd' ? cdObject(p) : garmentSvg(p.mockup, p);
   };
 
   const perSize = (p) => p.link && typeof p.link === 'object';
@@ -132,7 +149,7 @@ const MERCH_TEASERS = [
         ${p.specs?.length ? `<dl class="mrc-specs">${p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         ${sizesHtml(p, open)}
         <div class="mrc-checkout">
-          <div class="mrc-price-row"><p class="mrc-price">${price(p.price)}</p><p class="mrc-price-note">IVA incluido${p.shipping ? `<br>+ ${price(p.shipping)} de envío` : ''}</p></div>
+          <div class="mrc-price-row"><p class="mrc-price">${p.price == null ? '—' : price(p.price)}</p><p class="mrc-price-note">IVA incluido${p.shipping ? `<br>+ ${price(p.shipping)} de envío` : ''}</p></div>
           ${buyHtml(p, open)}
           <p class="mrc-hint" data-merch-hint aria-live="polite"></p>
           <p class="mrc-secure">${lockIcon}<span>Pago seguro con Stripe · Tarjeta, Apple Pay y Google Pay. MAYDEN nunca ve los datos de tu tarjeta.</span></p>
@@ -144,9 +161,9 @@ const MERCH_TEASERS = [
   const tile = (item, i, isTeaser) => {
     const open = !isTeaser && available(item);
     return `<article class="mrc-tile${isTeaser ? ' is-teaser' : ''}"${isTeaser ? '' : ` data-merch-card="${esc(item.id)}"`}>
-      <div class="mrc-tile-box"><span class="mrc-label is-tl">Nº ${pad(i)}</span>${objectFor(item)}${isTeaser ? '<span class="mrc-soon">Próximamente</span>' : ''}</div>
-      <div class="mrc-tile-info"><h4>${esc(item.name)}</h4>${isTeaser ? '<p>En diseño</p>' : `<p class="mrc-tile-price">${price(item.price)}</p>`}</div>
-      ${isTeaser ? '' : `${sizesHtml(item, open)}${buyHtml(item, open)}<p class="mrc-hint" data-merch-hint aria-live="polite"></p>`}
+      <div class="mrc-tile-box"><span class="mrc-label is-tl">Nº ${pad(i)}</span>${objectFor(item)}${isTeaser || !open ? `<span class="mrc-soon">${item.soldOut ? 'Agotado' : 'Próximamente'}</span>` : ''}</div>
+      <div class="mrc-tile-info"><h4>${esc(item.name)}</h4>${isTeaser ? '<p>En diseño</p>' : `<p class="mrc-tile-price${item.price == null ? ' is-soon' : ''}">${item.price == null ? 'Muy pronto' : price(item.price)}</p>`}</div>
+      ${isTeaser || !open ? '' : `${sizesHtml(item, open)}${buyHtml(item, open)}<p class="mrc-hint" data-merch-hint aria-live="polite"></p>`}
     </article>`;
   };
 
