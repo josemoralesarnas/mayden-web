@@ -118,3 +118,4 @@
 @media (prefers-reduced-motion:reduce){
   .cnt-led,.cnt-done img,.is-sending .cnt-button svg{animation:none}
 }
+.cnt-kicker+.cnt-lead{margin-top:18px}
