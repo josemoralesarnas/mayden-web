@@ -49,6 +49,8 @@ const setRoute = (route, { push = true, instant = false } = {}) => {
   const root = document.documentElement;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (instant || reduced) { commit(); return; }
+  // Escena temática según el destino (transitions.js): disco, DAW, carnet, TV, tienda o chat.
+  if (window.maydenRouteFX?.(route, commit)) { routePoint = null; return; }
   const x = routePoint?.x ?? window.innerWidth / 2;
   const y = routePoint?.y ?? 48;
   routePoint = null;
