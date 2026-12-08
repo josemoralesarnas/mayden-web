@@ -1755,3 +1755,7 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-disc-link.is-album .project-disc-art{scale:.7}
 .project-disc-link.is-album .project-disc-hole,.track-disc.is-album .track-disc-hole{scale:.8}
 .hero.site-view{overflow:clip}
+/* Discos un pelín más grandes (+10 %) */
+.hero:not(.project-details-open) .project-disc-stage{width:min(121vh,110vw,1390px)}
+@media (max-width:760px){.hero:not(.project-details-open) .project-disc-stage{width:min(139vw,86vh,790px)}}
+@media (max-width:460px){.hero:not(.project-details-open) .project-disc-stage{width:143vw}}
