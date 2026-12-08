@@ -108,7 +108,7 @@ const MERCH_TEASERS = [
     const open = available(p);
     const edition = (p.specs || []).find(([k]) => /tirada|disponib/i.test(k));
     return `<article class="mrc-feat${open ? '' : ' is-off'}" data-merch-card="${esc(p.id)}">
-      <div class="mrc-box" data-merch-tilt>
+      <div class="mrc-box" data-merch-tilt data-merch-toggle role="button" tabindex="0" aria-expanded="false" aria-controls="mrc-panel-${esc(p.id)}" aria-label="${esc(p.name)}: ver ficha y comprar">
         <div class="mrc-box-in">
           ${p.cover ? `<div class="mrc-ambient" style="background-image:url('${esc(p.cover)}')" aria-hidden="true"></div>` : ''}
           <i class="mrc-grid-floor" aria-hidden="true"></i>
@@ -120,9 +120,11 @@ const MERCH_TEASERS = [
           <div class="mrc-object">${objectFor(p)}</div>
           <i class="mrc-floor" aria-hidden="true"></i>
           <i class="mrc-scan" aria-hidden="true"></i>
+          <span class="mrc-tap" aria-hidden="true"><i></i><b data-merch-tap>Toca el disco</b></span>
         </div>
       </div>
-      <div class="mrc-panel">
+      <div class="mrc-panel" id="mrc-panel-${esc(p.id)}" hidden>
+        <button class="mrc-close" type="button" data-merch-close aria-label="Cerrar ficha">×</button>
         <p class="mrc-kicker"><i class="mrc-led${open ? '' : ' is-off'}" aria-hidden="true"></i>Drop 01 · ${open ? 'Ya disponible' : p.soldOut ? 'Agotado' : 'Próximamente'}</p>
         <h3 class="mrc-title">${esc(p.title || p.name)}</h3>
         ${p.subtitle ? `<p class="mrc-sub">${esc(p.subtitle)}</p>` : ''}
@@ -190,6 +192,32 @@ const MERCH_TEASERS = [
     box.addEventListener('pointerleave', () => { box.style.removeProperty('--mx'); box.style.removeProperty('--my'); });
   }
 
+  // Ficha: oculta hasta tocar el disco (la vitrina se desliza con FLIP)
+  const feat = root.querySelector('.mrc-feat');
+  const panel = feat?.querySelector('.mrc-panel');
+  const toggle = feat?.querySelector('[data-merch-toggle]');
+  const setOpen = (open) => {
+    if (!feat || feat.classList.contains('is-open') === open) return;
+    const before = toggle.getBoundingClientRect();
+    feat.classList.toggle('is-open', open);
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', `${MERCH_PRODUCTS[0].name}: ${open ? 'ocultar ficha' : 'ver ficha y comprar'}`);
+    if (!reduced && toggle.animate) {
+      const after = toggle.getBoundingClientRect();
+      const dx = before.left - after.left, dy = before.top - after.top, sc = before.width / after.width;
+      toggle.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc})`, transformOrigin: 'top left' }, { transform: 'none', transformOrigin: 'top left' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    if (open && matchMedia('(max-width: 980px)').matches) setTimeout(() => panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), reduced ? 0 : 350);
+    if (!open) toggle.focus({ preventScroll: true });
+  };
+  toggle?.addEventListener('click', () => setOpen(!feat.classList.contains('is-open')));
+  toggle?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!feat.classList.contains('is-open')); }
+  });
+  feat?.querySelector('[data-merch-close]')?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+
   // Vuelta desde Stripe (?pedido=ok): aviso de gracias en la sección Merch
   const params = new URLSearchParams(location.search);
   if (params.get('pedido') === 'ok') {
@@ -204,7 +232,7 @@ const MERCH_TEASERS = [
   }
 
   // Entrada escalonada
-  const items = [root.querySelector('.mrc-box'), root.querySelector('.mrc-panel'), ...root.querySelectorAll('.mrc-tile')].filter(Boolean);
+  const items = [root.querySelector('.mrc-box'), ...root.querySelectorAll('.mrc-tile')].filter(Boolean);
   items.forEach((el, i) => el.style.setProperty('--i', i));
   if (!reduced && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
