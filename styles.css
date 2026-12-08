@@ -1698,12 +1698,12 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 @keyframes side-disc-slide-left{0%{translate:calc(var(--slide-from,110px) + var(--fx,0px)) calc(var(--slide-from-y,0px) + var(--fy,0px));scale:var(--slide-scale,1);opacity:var(--slide-op,1)}to{translate:var(--fx,0px) var(--fy,0px);scale:1;opacity:1}}
 @keyframes side-disc-slide-right{0%{translate:calc(var(--slide-from,-110px) + var(--fx,0px)) calc(var(--slide-from-y,0px) + var(--fy,0px));scale:var(--slide-scale,1);opacity:var(--slide-op,1)}to{translate:var(--fx,0px) var(--fy,0px);scale:1;opacity:1}}
 /* Discos más pequeños y en diagonal (lateral izquierdo más arriba, derecho más abajo; el central manda) */
-.hero:not(.project-details-open) .project-disc-stage{width:min(90vh,82vw,1020px);top:55%}
+.hero:not(.project-details-open) .project-disc-stage{width:min(110vh,100vw,1260px);top:55%}
 .hero:not(.project-details-open) .project-disc-link{margin-top:-2%}
-@media (min-width:761px){.project-side{width:44%}
-.project-side--left{left:-22%;margin-top:-33%}
-.project-side--right{right:-22%;margin-top:-11%}}
-@media (max-width:760px){.hero:not(.project-details-open) .project-disc-stage{width:min(104vw,66vh,600px);top:53%}
+@media (min-width:761px){.project-side{width:50%}
+.project-side--left{left:-28%;margin-top:-34%}
+.project-side--right{right:-28%;margin-top:-16%}}
+@media (max-width:760px){.hero:not(.project-details-open) .project-disc-stage{width:min(126vw,78vh,720px);top:53%}
 .project-side--left{margin-top:-41%}
 .project-side--right{margin-top:-19%}}
-@media (max-width:460px){.hero:not(.project-details-open) .project-disc-stage{width:106vw;top:54%}}
+@media (max-width:460px){.hero:not(.project-details-open) .project-disc-stage{width:130vw;top:54%}}
