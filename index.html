@@ -29,10 +29,10 @@
   <link rel="stylesheet" href="styles.css?v=20261208-frida-es">
   <script src="script.js?v=20261208-frida-es" defer></script>
   <link rel="stylesheet" href="videoclips.css?v=20261207-videoclips">
-  <link rel="stylesheet" href="studio.css?v=20261208-artistas-id">
+  <link rel="stylesheet" href="studio.css?v=20261208-roster">
   <link rel="stylesheet" href="identity.css?v=20261207-carnet">
   <script src="videoclips.js?v=20261207-videoclips" defer></script>
-  <script src="studio.js?v=20261208-artistas-id" defer></script>
+  <script src="studio.js?v=20261208-roster" defer></script>
   <script src="identity.js?v=20261207-identidad" defer></script>
   <link rel="stylesheet" href="contact.css?v=20261208-sin-titular">
   <script src="contact.js?v=20261207-web3forms" defer></script>
@@ -166,17 +166,72 @@
     <section class="produccion section site-view" id="produccion" data-route="produccion" hidden>
       <div class="section-title"><h2>PRODUCCIÓN</h2><span class="title-rule"></span></div>
       <div class="studio" data-studio>
+        <div class="roster" data-roster>
+          <span class="roster-screw" aria-hidden="true"></span><span class="roster-screw" aria-hidden="true"></span><span class="roster-screw" aria-hidden="true"></span><span class="roster-screw" aria-hidden="true"></span>
+          <div class="roster-head">
+            <div class="roster-brand"><span class="roster-kicker">MAYDEN PRODS · ARTISTAS PRODUCIDOS</span><h3>ROSTER</h3></div>
+            <div class="roster-tabs" role="tablist" aria-label="Artistas del roster"><button class="roster-tab" type="button" role="tab" aria-selected="true" data-roster-tab="0"><small>01</small>Creativity is Dead</button><button class="roster-tab" type="button" role="tab" aria-selected="false" data-roster-tab="1"><small>02</small>Álvaro Roden</button><button class="roster-tab" type="button" role="tab" aria-selected="false" data-roster-tab="2"><small>03</small>Madame Lalá</button></div>
+            <div class="roster-led" aria-hidden="true"><i></i><span data-roster-count>03</span> ARTISTAS</div>
+          </div>
+          <div class="roster-body">
+            <div class="roster-stage" data-roster-stage>
+              <button class="roster-arrow roster-arrow--prev" type="button" aria-label="Artista anterior" data-roster-prev>‹</button>
+              <article class="sa-card" data-roster-card data-artist="26FLyTVd7TtqWQr0vG6gAL" data-name="Creativity is Dead" data-slug="creativity_is_dead" data-tracks="[{&quot;id&quot;: &quot;03Lf7hBkbIpPwHFcDnC3eP&quot;, &quot;title&quot;: &quot;Why So Far / Be Where You Are&quot;, &quot;note&quot;: &quot;2026&quot;}]" tabindex="-1">
+                <div class="sa-id">
+                  <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
+                  <span class="sa-slot" aria-hidden="true"></span>
+                  <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 01</b></span>
+                  <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5ebb7b831b9a17ff5a8340dbf9e" alt="Creativity is Dead" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">CD</b><i class="sa-seal" aria-hidden="true"></i></span>
+                  <h4 class="sa-name">Creativity is Dead</h4>
+                  <span class="sa-fields"><span><small>PRODUCCIÓN</small>Why So Far / Be Where You Are</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
+                  <span class="sa-foot" aria-hidden="true"><i></i><em>MP·01·CREATIVITY</em></span>
+                </div>
+              </article>
+              <article class="sa-card" data-roster-card data-artist="3GAtH7o5V5CToZzi5pDzIi" data-name="Álvaro Roden" data-slug="alvaro_roden" data-tracks="[{&quot;id&quot;: &quot;34GEp523pT4Toz1exOTDBb&quot;, &quot;title&quot;: &quot;FIRE AND RAIN&quot;, &quot;note&quot;: &quot;2024&quot;}]" tabindex="-1">
+                <div class="sa-id">
+                  <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
+                  <span class="sa-slot" aria-hidden="true"></span>
+                  <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 02</b></span>
+                  <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5eb5a2a15655d409142d6297aba" alt="Álvaro Roden" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">ÁR</b><i class="sa-seal" aria-hidden="true"></i></span>
+                  <h4 class="sa-name">Álvaro Roden</h4>
+                  <span class="sa-fields"><span><small>PRODUCCIÓN</small>FIRE AND RAIN</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
+                  <span class="sa-foot" aria-hidden="true"><i></i><em>MP·02·RODEN</em></span>
+                </div>
+              </article>
+              <article class="sa-card" data-roster-card data-artist="5QSEyWC3Hp96ZJdLrbxk6Z" data-name="Madame Lalá" data-slug="madame_lala" data-tracks="[{&quot;id&quot;: &quot;13g0Z6Y6g0gWWuGRG7v697&quot;, &quot;title&quot;: &quot;MANIFESTO&quot;, &quot;note&quot;: &quot;2024&quot;}, {&quot;id&quot;: &quot;6X0ij1ApiL3nJOY15FN5xX&quot;, &quot;title&quot;: &quot;PLEGARIA&quot;, &quot;note&quot;: &quot;MAYDEN × MADAME LALÁ&quot;}, {&quot;id&quot;: &quot;0Po1ErJpBN4TjBZb7X6pWn&quot;, &quot;title&quot;: &quot;YOMI&quot;, &quot;note&quot;: &quot;MAYDEN × MADAME LALÁ&quot;}]" tabindex="-1">
+                <div class="sa-id">
+                  <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
+                  <span class="sa-slot" aria-hidden="true"></span>
+                  <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 03</b></span>
+                  <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5ebfad209f08ce295ad0f8b2805" alt="Madame Lalá" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">ML</b><i class="sa-seal" aria-hidden="true"></i></span>
+                  <h4 class="sa-name">Madame Lalá</h4>
+                  <span class="sa-fields"><span><small>PRODUCCIÓN</small>MANIFESTO · PLEGARIA · YOMI</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
+                  <span class="sa-foot" aria-hidden="true"><i></i><em>MP·03·LALA</em></span>
+                </div>
+              </article>
+              <button class="roster-arrow roster-arrow--next" type="button" aria-label="Artista siguiente" data-roster-next>›</button>
+            </div>
+            <div class="roster-deck">
+              <div class="roster-reader" aria-hidden="true"><span class="roster-reader-slot"><i></i></span><span class="roster-reader-lcd" data-roster-status>INSERTA UNA TARJETA</span></div>
+              <span class="roster-deck-kicker" data-roster-index>Nº 01 / 03</span>
+              <h4 class="roster-name" data-roster-name>Creativity is Dead</h4>
+              <p class="roster-copy">Elige un tema y suena en el monitor B; la sesión se abre en el DAW.</p>
+              <ol class="roster-tracks" data-roster-tracks></ol>
+              <div class="roster-actions"><a class="roster-profile" data-roster-profile href="https://open.spotify.com/artist/26FLyTVd7TtqWQr0vG6gAL" target="_blank" rel="noreferrer">PERFIL EN SPOTIFY <b aria-hidden="true">↗</b></a><button class="roster-all" type="button" data-roster-all>PLAYLIST COMPLETA</button></div>
+            </div>
+          </div>
+        </div>
         <div class="studio-screens">
           <div class="studio-monitor studio-monitor--daw">
             <div class="studio-screen">
-              <div class="daw-bar" aria-hidden="true"><span class="daw-dots"><i></i><i></i><i></i></span><span class="daw-file">MAYDEN PRODS — en_el_estudio.session</span><span class="daw-rec"><i></i>REC</span></div>
+              <div class="daw-bar" aria-hidden="true"><span class="daw-dots"><i></i><i></i><i></i></span><span class="daw-file" data-daw-file>MAYDEN PRODS — en_el_estudio.session</span><span class="daw-rec"><i></i>REC</span></div>
               <div class="daw-transport" aria-hidden="true"><span class="daw-btns"><b class="t-back"></b><b class="t-play"></b><b class="t-rec"></b><b class="t-loop"></b></span><span class="daw-lcd"><em data-studio-time>00:00:00</em><small data-studio-bar>001.1.1</small></span><span class="daw-meta"><b>120</b> BPM <b>4/4</b> <b>A MIN</b></span><span class="daw-cpu">CPU <i></i></span></div>
               <div class="daw-body">
                 <div class="daw-inspector">
-                  <span class="work-index">MAYDEN PRODS · SPOTIFY</span>
-                  <h4>En el estudio</h4>
-                  <p>Una selección en movimiento con los proyectos que produzco.</p>
-                  <a class="work-link" href="https://open.spotify.com/playlist/7n9NAgO9Tv5FIB9enQcD3x" target="_blank" rel="noreferrer">ABRIR PLAYLIST <b>↗</b></a>
+                  <span class="work-index" data-daw-kicker>MAYDEN PRODS · SPOTIFY</span>
+                  <h4 data-daw-title>En el estudio</h4>
+                  <p data-daw-text>Una selección en movimiento con los proyectos que produzco.</p>
+                  <a class="work-link" data-daw-link href="https://open.spotify.com/playlist/7n9NAgO9Tv5FIB9enQcD3x" target="_blank" rel="noreferrer"><span data-daw-link-label>ABRIR PLAYLIST</span> <b>↗</b></a>
                 </div>
                 <div class="daw-arrange" aria-hidden="true">
                   <div class="daw-ruler"><span>1</span><span>5</span><span>9</span><span>13</span></div>
@@ -196,8 +251,8 @@
           </div>
           <div class="studio-monitor studio-monitor--player">
             <div class="studio-screen">
-              <div class="daw-bar" aria-hidden="true"><span class="daw-dots"><i></i><i></i><i></i></span><span class="daw-file">MONITOR B · PLAYLIST</span><span class="daw-live"><i></i>LIVE</span></div>
-              <iframe title="Playlist de producción de MAYDEN en Spotify" src="https://open.spotify.com/embed/playlist/7n9NAgO9Tv5FIB9enQcD3x?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" allowfullscreen></iframe>
+              <div class="daw-bar" aria-hidden="true"><span class="daw-dots"><i></i><i></i><i></i></span><span class="daw-file" data-monitor-label>MONITOR B · PLAYLIST</span><span class="daw-live"><i></i>LIVE</span></div>
+              <iframe data-monitor-frame title="Playlist de producción de MAYDEN en Spotify" src="https://open.spotify.com/embed/playlist/7n9NAgO9Tv5FIB9enQcD3x?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" allowfullscreen></iframe>
             </div>
             <span class="studio-stand" aria-hidden="true"></span>
           </div>
@@ -221,41 +276,6 @@
             </div>
           </div>
           <div class="studio-speaker"><i class="spk-tweeter"></i><i class="spk-woofer"></i><span>M·02</span></div>
-        </div>
-        <div class="studio-artists" data-studio-artists>
-          <div class="sa-head"><span class="sa-kicker">MAYDEN PRODS · ROSTER</span><h3>Artistas</h3><p>Artistas a los que produzco.</p></div>
-          <ul class="sa-list">
-            <li class="sa-card" style="--i:0"><a class="sa-id" href="https://open.spotify.com/artist/26FLyTVd7TtqWQr0vG6gAL" target="_blank" rel="noreferrer" aria-label="Creativity is Dead en Spotify">
-              <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
-              <span class="sa-slot" aria-hidden="true"></span>
-              <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 01</b></span>
-              <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5ebb7b831b9a17ff5a8340dbf9e" alt="" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">CD</b><i class="sa-seal" aria-hidden="true"></i></span>
-              <span class="sa-name">Creativity is Dead</span>
-              <span class="sa-fields"><span><small>PRODUCCIÓN</small>Why So Far / Be Where You Are</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
-              <span class="sa-foot" aria-hidden="true"><i></i><em>MP·01·CREATI</em></span>
-              <span class="sa-go">ESCUCHAR EN SPOTIFY <b aria-hidden="true">↗</b></span>
-            </a></li>
-            <li class="sa-card" style="--i:1"><a class="sa-id" href="https://open.spotify.com/artist/3GAtH7o5V5CToZzi5pDzIi" target="_blank" rel="noreferrer" aria-label="Álvaro Roden en Spotify">
-              <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
-              <span class="sa-slot" aria-hidden="true"></span>
-              <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 02</b></span>
-              <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5eb5a2a15655d409142d6297aba" alt="" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">ÁR</b><i class="sa-seal" aria-hidden="true"></i></span>
-              <span class="sa-name">Álvaro Roden</span>
-              <span class="sa-fields"><span><small>PRODUCCIÓN</small>FIRE AND RAIN</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
-              <span class="sa-foot" aria-hidden="true"><i></i><em>MP·02·ALVARO</em></span>
-              <span class="sa-go">ESCUCHAR EN SPOTIFY <b aria-hidden="true">↗</b></span>
-            </a></li>
-            <li class="sa-card" style="--i:2"><a class="sa-id" href="https://open.spotify.com/artist/5QSEyWC3Hp96ZJdLrbxk6Z" target="_blank" rel="noreferrer" aria-label="Madame Lalá en Spotify">
-              <span class="sa-foil-clip" aria-hidden="true"><span class="sa-foil"></span></span>
-              <span class="sa-slot" aria-hidden="true"></span>
-              <span class="sa-top" aria-hidden="true"><img src="assets/logos/mayden-star-180.png" alt="" width="22" height="22" loading="lazy"><span>PRODUCED ARTIST</span><b>Nº 03</b></span>
-              <span class="sa-photo"><img src="https://i.scdn.co/image/ab6761610000e5ebfad209f08ce295ad0f8b2805" alt="" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b aria-hidden="true">ML</b><i class="sa-seal" aria-hidden="true"></i></span>
-              <span class="sa-name">Madame Lalá</span>
-              <span class="sa-fields"><span><small>PRODUCCIÓN</small>MANIFESTO · PLEGARIA · YOMI</span><span><small>PRODUCTOR</small>MAYDEN</span><span><small>ESTUDIO</small>MAYDEN PRODS</span></span>
-              <span class="sa-foot" aria-hidden="true"><i></i><em>MP·03·MADAME</em></span>
-              <span class="sa-go">ESCUCHAR EN SPOTIFY <b aria-hidden="true">↗</b></span>
-            </a></li>
-          </ul>
         </div>
       </div>
     </section>
