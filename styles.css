@@ -1750,12 +1750,25 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .hero.project-details-open .disc-track{opacity:0;pointer-events:none;transition:opacity .4s}
 .disc-track{transition:opacity .4s}
 .track-disc.no-fade,.project-disc-stage.is-swiping .track-disc.no-fade{transition:transform .9s cubic-bezier(.22,.72,.16,1),filter .6s}
-.track-disc.is-album,.project-disc-link.is-album .project-disc-rotor{background:radial-gradient(circle,#0000 0 35.5%,#0b0b0d 36% 37.5%,#0000 38%),conic-gradient(from 20deg,#ffffff00 0deg,#ffffff2e 30deg,#ffffff00 70deg,#ffffff00 180deg,#ffffff26 215deg,#ffffff00 255deg),repeating-radial-gradient(circle,#141416 0 1.1px,#09090a 1.1px 2.4px),#0c0c0e;box-shadow:0 30px 50px #000a,0 8px 16px #0007,inset 0 0 0 1px #ffffff55,inset 0 0 0 3px #000}
-.track-disc.is-album{padding:15%}
-.project-disc-link.is-album .project-disc-art{scale:.7}
-.project-disc-link.is-album .project-disc-hole,.track-disc.is-album .track-disc-hole{scale:.8}
 .hero.site-view{overflow:clip}
 /* Discos un pelín más grandes (+10 %) */
 .hero:not(.project-details-open) .project-disc-stage{width:min(121vh,110vw,1390px)}
 @media (max-width:760px){.hero:not(.project-details-open) .project-disc-stage{width:min(139vw,86vh,790px)}}
 @media (max-width:460px){.hero:not(.project-details-open) .project-disc-stage{width:143vw}}
+/* Álbumes: estuche cuadrado de acrílico transparente (ref. de Mayden) alrededor del disco, con la pestaña lateral */
+.track-disc.is-album::before,.project-disc-link .album-case{content:"";position:absolute;inset:-6% -6% -6% -9%;border-radius:4.5%;pointer-events:none;z-index:-1;background:linear-gradient(135deg,#ffffff2e 0%,#ffffff0a 30%,#ffffff05 55%,#ffffff1f 80%,#ffffff38 100%);border:1.5px solid #ffffffb8;box-shadow:inset 0 0 0 5px #ffffff12,inset 0 0 0 6.5px #ffffff4d,inset 10px 0 0 -4px #ffffff1a,0 30px 60px #000c}
+.track-disc.is-album::after,.project-disc-link .album-case-tab{content:"";position:absolute;left:-6%;top:39%;width:13%;height:22%;border-radius:10% 22% 22% 10%;pointer-events:none;z-index:6;background:linear-gradient(90deg,#ffffff38,#ffffff14);border:1.5px solid #ffffffc8;box-shadow:inset 0 0 0 4px #ffffff10,0 4px 10px #0006;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* Los discos de la pila flotan un poquito */
+@keyframes track-float{0%,to{translate:0 -1.1%}50%{translate:0 1.1%}}
+.track-disc{animation:track-float var(--float-dur,6s) ease-in-out var(--float-delay,0s) infinite}
+/* Al cambiar de disco, el nuevo gira sobre sí mismo mientras llega al centro */
+@keyframes disc-change-spin{0%{rotate:calc(var(--spin-dir,1) * -300deg)}to{rotate:0deg}}
+.project-disc-link.is-changing .project-disc-rotor{animation:disc-change-spin 1.1s cubic-bezier(.16,.8,.2,1) both}
+.project-disc-link[data-direction=previous]{--spin-dir:-1}
+@media (prefers-reduced-motion:reduce){.track-disc,.project-disc-link.is-changing .project-disc-rotor{animation:none}}
+.project-disc-link .album-case,.project-disc-link .album-case-tab{display:none}
+.project-disc-link.is-album .album-case{display:block;transform:translateZ(-14px)}
+.project-disc-link.is-album .album-case-tab{display:block;transform:translateZ(6px)}
+.project-disc-link.is-album{scale:.84}
+.project-disc-link.is-album .album-case{transform:translateZ(-8px);background:linear-gradient(135deg,#ffffff1f 0%,#ffffff06 30%,#ffffff02 55%,#ffffff14 80%,#ffffff2a 100%)}
+.track-disc.is-album{scale:.86}

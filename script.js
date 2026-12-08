@@ -185,7 +185,7 @@ const previewKeyForTitle = (title) => title.toLocaleLowerCase('es')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '');
-// Fechas de salida exactas conocidas (Deezer). El resto se ordena por el año que pone la web.
+// Fechas de salida exactas (Spotify, Deezer y Apple Music; MADNESS confirmada por Mayden).
 const RELEASE_DATES = {
   'PLEGARIA': '2026-10-30',
   'NO TE VOY A OLVIDAR': '2026-05-22',
@@ -193,7 +193,21 @@ const RELEASE_DATES = {
   'DAITŌ': '2024-08-02',
   'KAMIKAZE': '2024-07-26',
   'BESTOF2000.MP3 — SPED UP': '2024-05-03',
-  'BESTOF2000.MP3': '2024-05-02'
+  'LILITH': '2023-12-15',
+  'BESTOF2000.MP3': '2023-11-10',
+  'PIRO': '2023-04-14',
+  "F**KIN' FRIENDZONE": '2023-02-17',
+  'DRAMA': '2022-10-14',
+  'ATENAS': '2022-08-12',
+  'DE NADIE MÁS': '2022-06-28',
+  'TENEMOS QUE QUEDAR': '2022-06-06',
+  'I WANT A HIPPOPOTAMUS FOR CHRISTMAS': '2021-12-24',
+  'LCA': '2021-11-12',
+  'ALWAYS (4EVER & EVER)': '2021-10-08',
+  'SALIR': '2021-05-24',
+  'HATE ME NOW': '2021-05-07',
+  'MADNESS': '2021-01-08',
+  'FRIDA KAHLO': '2020-04-10'
 };
 const projectEntries = [
   ...[...document.querySelectorAll('#single-carousel .single')].map((card) => ({
@@ -242,6 +256,9 @@ const updateDiscTrack = () => {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'track-disc';
+      // Cada disco de la pila flota a su ritmo (duración y fase distintas), para que no se vean quietos.
+      item.style.setProperty('--float-dur', `${(5.2 + (i * 0.73) % 2.4).toFixed(2)}s`);
+      item.style.setProperty('--float-delay', `${(-(i * 1.37) % 6).toFixed(2)}s`);
       item.setAttribute('aria-label', entry.title);
       item.innerHTML = `<img alt="" src="${entry.thumb || entry.image}" width="480" height="480" decoding="async" loading="lazy"><span class="track-disc-hole" aria-hidden="true"></span>`;
       item.addEventListener('click', () => renderProject(i, i - activeProject));
@@ -418,7 +435,9 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   }
   if (detailsWereOpen) playProjectPreview(project);
   updateDiscTrack();
-  document.querySelector('.project-disc-link')?.classList.toggle('is-album', project.kind === 'ÁLBUM');
+  const caseLink = document.querySelector('.project-disc-link');
+  if (caseLink && !caseLink.querySelector('.album-case')) caseLink.insertAdjacentHTML('beforeend', '<span class="album-case" aria-hidden="true"></span><span class="album-case-tab" aria-hidden="true"></span>');
+  caseLink?.classList.toggle('is-album', project.kind === 'ÁLBUM');
 };
 document.querySelectorAll('[data-project-step]').forEach((button) => button.addEventListener('click', () => { const direction = Number(button.dataset.projectStep); renderProject(activeProject + direction, direction); }));
 document.querySelectorAll('[data-project-far]').forEach((button) => button.addEventListener('click', () => { const step = Number(button.dataset.projectFar); renderProject(activeProject + step, step); }));
