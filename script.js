@@ -412,6 +412,12 @@ document.querySelectorAll('.project-disc-link, .project-side').forEach((disc) =>
     edge.style.setProperty('--i', i);
     disc.prepend(edge);
   }
+  // Cara trasera: lado plateado de datos de un CD real (se ve cuando el disco da la vuelta).
+  const back = document.createElement('span');
+  back.className = 'disc-back';
+  back.setAttribute('aria-hidden', 'true');
+  back.innerHTML = '<i class="disc-back-prism"></i><i class="disc-back-hub"></i>';
+  disc.append(back);
 });
 const interactiveDisc = document.querySelector('.project-disc-link');
 const trackDiscPointer = (disc, { translate = false } = {}) => {
@@ -671,26 +677,81 @@ document.querySelectorAll('.project-side').forEach((disc) => {
 
 // Gravedad cero: cada disco flota por su cuenta, con su propio ritmo, deriva y balanceo
 // (suma de senos con periodos distintos, así nunca se repite igual ni van sincronizados).
+// Además cada disco "mira" a donde quiere: cada pocos segundos elige otra orientación al azar
+// (a la izquierda o a la derecha) y gira hacia ella con un muelle lento; de vez en cuando uno da
+// una vuelta entera y enseña su cara plateada.
 (() => {
   const discs = [
     { el: document.querySelector('.project-side--left'), seed: 1.7, amp: 1.15 },
-    { el: document.querySelector('.project-disc-link'), seed: 4.2, amp: 1 },
+    { el: document.querySelector('.project-disc-link'), seed: 4.2, amp: 1, main: true },
     { el: document.querySelector('.project-side--right'), seed: 7.9, amp: 1.25 }
   ].filter((disc) => disc.el);
   const hero = document.querySelector('#inicio');
   if (!discs.length || !hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const narrow = window.matchMedia('(max-width: 760px)');
   const wave = (t, seed, a, b) => Math.sin(t / a + seed) * 0.62 + Math.sin(t / b + seed * 2.3) * 0.38;
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const pickLook = (disc, t) => {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    disc.target.y = side * (narrow.matches ? rand(9, 24) : rand(12, 36));
+    disc.target.x = narrow.matches ? rand(3, 13) : rand(4, 17);
+    disc.nextLook = t + rand(3.2, 7.5);
+  };
+  discs.forEach((disc, i) => {
+    // Arrancan mirando cada uno a un lado distinto.
+    const start = [-1, 1, -1][i] * (narrow.matches ? 18 : 26);
+    disc.cur = { y: start, x: 10 };
+    disc.vel = { y: 0, x: 0 };
+    disc.target = { y: start, x: 10 };
+    disc.nextLook = 1.5 + i * 1.3 + Math.random() * 2;
+    disc.spin = null;
+  });
+  let nextSpin = rand(6, 11);
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+  const busy = (el) => el.matches(':hover') || el.classList.contains('is-changing') || el.classList.contains('is-dragging')
+    || el.classList.contains('is-entering') || el.classList.contains('is-exiting') || hero.classList.contains('project-details-open');
   let frame = 0;
+  let last = 0;
   const tick = (now) => {
     frame = 0;
-    if (hero.hidden || document.hidden) return;
+    if (hero.hidden || document.hidden) { last = 0; return; }
     const t = now / 1000;
-    discs.forEach(({ el, seed, amp }) => {
-      el.style.setProperty('--fx', `${(wave(t, seed, 2.9, 1.9) * 6 * amp).toFixed(2)}px`);
-      el.style.setProperty('--fy', `${(wave(t, seed + 1, 2.3, 1.45) * 10 * amp).toFixed(2)}px`);
-      el.style.setProperty('--fr', `${(wave(t, seed + 2, 3.7, 2.4) * 2.2 * amp).toFixed(3)}deg`);
-      el.style.setProperty('--idle-y', `${(wave(t, seed + 3, 3.1, 2.05) * 5 * amp).toFixed(3)}deg`);
-      el.style.setProperty('--idle-x', `${(wave(t, seed + 4, 2.6, 1.7) * 3 * amp).toFixed(3)}deg`);
+    const dt = Math.min(0.05, last ? t - last : 1 / 60);
+    last = t;
+    if (t > nextSpin) {
+      const free = discs.filter((disc) => !disc.spin && !busy(disc.el));
+      if (free.length) {
+        const disc = free[Math.floor(Math.random() * free.length)];
+        disc.spin = { t0: t, dur: rand(2.1, 2.8), dir: Math.random() < 0.5 ? -1 : 1 };
+      }
+      nextSpin = t + rand(11, 20);
+    }
+    discs.forEach((disc) => {
+      const { el, seed, amp } = disc;
+      if (t > disc.nextLook) pickLook(disc, t);
+      // Muelle críticamente amortiguado y lento: llega sin rebotes y sin cortes.
+      const omega = 1.5;
+      ['y', 'x'].forEach((k) => {
+        disc.vel[k] += (omega * omega * (disc.target[k] - disc.cur[k]) - 2 * omega * disc.vel[k]) * dt;
+        disc.cur[k] += disc.vel[k] * dt;
+      });
+      let spin = 0;
+      if (disc.spin) {
+        const p = (t - disc.spin.t0) / disc.spin.dur;
+        if (p >= 1 || (p < 0.05 && busy(el))) disc.spin = null;
+        else spin = ease(p) * 360 * disc.spin.dir;
+      }
+      el.style.setProperty('--disc-ry', `${disc.cur.y.toFixed(3)}deg`);
+      el.style.setProperty('--disc-rx', `${disc.cur.x.toFixed(3)}deg`);
+      el.style.setProperty('--spin', `${spin.toFixed(2)}deg`);
+      el.classList.toggle('is-spinning', spin !== 0);
+      // De espaldas: se oculta la portada y queda a la vista la cara plateada.
+      el.classList.toggle('is-flipped', Math.cos(((disc.cur.y + spin) * Math.PI) / 180) < 0);
+      el.style.setProperty('--fx', `${(wave(t, seed, 2.9, 1.9) * 11 * amp).toFixed(2)}px`);
+      el.style.setProperty('--fy', `${(wave(t, seed + 1, 2.3, 1.45) * 17 * amp).toFixed(2)}px`);
+      el.style.setProperty('--fr', `${(wave(t, seed + 2, 3.7, 2.4) * 4 * amp).toFixed(3)}deg`);
+      el.style.setProperty('--idle-y', `${(wave(t, seed + 3, 3.1, 2.05) * 9 * amp).toFixed(3)}deg`);
+      el.style.setProperty('--idle-x', `${(wave(t, seed + 4, 2.6, 1.7) * 6 * amp).toFixed(3)}deg`);
     });
     frame = window.requestAnimationFrame(tick);
   };
