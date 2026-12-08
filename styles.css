@@ -1732,3 +1732,8 @@ to{transform:perspective(1600px) translate(var(--hover-x,0px),var(--hover-y,0px)
 .project-side--left{z-index:1!important}
 .project-side--right{z-index:1!important}
 .project-side--far-right{z-index:0!important}
+/* Fila recta (sin diagonal): solapados y con profundidad, el central el mayor y los demás menguando hacia fuera */
+.project-side--far-left,.project-side--far-left:hover{width:34%!important;left:-31%!important;margin-top:-17%!important}
+.project-side--left,.project-side--left:hover{width:46%!important;left:-7%!important;margin-top:-23%!important}
+.project-side--right,.project-side--right:hover{width:46%!important;left:61%!important;margin-top:-23%!important}
+.project-side--far-right,.project-side--far-right:hover{width:34%!important;left:97%!important;margin-top:-17%!important}
