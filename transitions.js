@@ -73,7 +73,7 @@
     contacto: {
       cover: 760,
       out: 400,
-      html: () => `<div class="rfx-win rfx-msg"><div class="rfx-bar">${dots}<span>MAYDEN.MSG — Nuevo mensaje</span><img src="assets/logos/mayden-star-32.png" alt=""></div><div class="rfx-msg-body"><div class="rfx-bubble rfx-bubble-in"><span class="rfx-typing"><i></i><i></i><i></i></span></div><div class="rfx-bubble rfx-bubble-me">¿Hablamos? ✦</div><div class="rfx-msg-status">ENVIADO ✓✓</div></div></div>`
+      html: () => `<div class="rfx-win rfx-msg"><div class="rfx-bar">${dots}<span>MAYDEN.MSG — Nuevo mensaje</span><img src="assets/logos/mayden-star-32.png" alt=""></div><div class="rfx-msg-body"><div class="rfx-bubble rfx-bubble-in"><span class="rfx-typing"><i></i><i></i><i></i></span></div><div class="rfx-bubble rfx-bubble-me"><i class="rfx-line"></i><i class="rfx-line rfx-line-short"></i></div><div class="rfx-msg-status">ENVIADO ✓✓</div></div></div>`
     }
   };
   scenes.discografia = scenes.inicio;
