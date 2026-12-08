@@ -129,3 +129,6 @@
 .rfx-bar span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media (max-width:520px){.rfx-bar em{display:none}}
 @media (prefers-reduced-motion:reduce){.route-fx{display:none}}
+.rfx-bubble-me{flex-direction:column;gap:7px;width:min(220px,58%);display:flex}
+.rfx-line{background:#0b0e1340;border-radius:3px;height:7px;display:block}
+.rfx-line-short{width:60%}
