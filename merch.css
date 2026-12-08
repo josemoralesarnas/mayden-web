@@ -167,3 +167,16 @@
 }
 .mrc-tile-info .mrc-tile-price.is-soon{color:#7e8997;font:700 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .mrc-tile:not(.is-teaser) .mrc-garment{filter:drop-shadow(0 18px 20px #000b)}
+
+.mrc-shot{position:absolute;inset:11% 7% 13%;z-index:4;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.94);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.mrc-shot img{display:block;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.28)}
+.mrc-feat.is-photo .mrc-shot{opacity:1;transform:none}
+.mrc-feat.is-photo .mrc-object,.mrc-feat.is-photo .mrc-floor{opacity:0;transition:opacity .3s}
+.mrc-feat.is-photo .mrc-tap{opacity:0}
+.mrc-gallery{display:flex;gap:10px;margin:4px 0 18px;flex-wrap:wrap}
+.mrc-gallery button{position:relative;width:64px;height:64px;padding:0;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.2);background:#111;cursor:inherit;opacity:.6;transition:opacity .25s,border-color .25s,transform .25s}
+.mrc-gallery button:hover{opacity:.9;transform:translateY(-2px)}
+.mrc-gallery button.is-on{opacity:1;border-color:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.mrc-gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.mrc-gallery b{position:absolute;inset:0;display:grid;place-items:center;font-size:.78rem;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.45);text-shadow:0 1px 4px #000}
+.mrc-tile-box .mrc-photo{width:86%;height:86%}

@@ -27,6 +27,7 @@ const MERCH_PRODUCTS = [
     shipping: 5,
     specs: [['Formato', 'CD en caja'], ['Lanzamiento', '9 ago 2024'], ['Disponibilidad', 'Quedan pocas unidades'], ['Envío', 'Correos · España']],
     images: [],
+    gallery: ['assets/merch/yokai-cd-1.webp', 'assets/merch/yokai-cd-2.webp', 'assets/merch/yokai-cd-3.webp'],
     mockup: 'cd',
     cover: 'assets/web/Yokai - cover.webp',
     sizes: [],
@@ -39,11 +40,11 @@ MERCH_PRODUCTS.push({
   name: 'Camiseta YōKAI',
   title: 'YōKAI Tee',
   subtitle: 'Camiseta negra · Portada del álbum',
-  description: 'Camiseta negra con la portada de YōKAI en grande en el centro del pecho.',
+  description: 'Camiseta negra con la portada de YōKAI en grande en el centro del pecho, con MAD MAYDEN y YōKAI en rojo.',
   price: null,
   shipping: 5,
-  specs: [['Color', 'Negro'], ['Estampado', 'Portada YōKAI'], ['Disponibilidad', 'Muy pronto'], ['Envío', 'Correos · España']],
-  images: [],
+  specs: [['Color', 'Negro'], ['Estampado', 'Portada YōKAI · rojo'], ['Disponibilidad', 'Muy pronto'], ['Envío', 'Correos · España']],
+  images: ['assets/merch/camiseta-yokai.webp'],
   mockup: 'tee-cover',
   cover: 'assets/web/Yokai - cover.webp',
   sizes: [],
@@ -135,6 +136,7 @@ const MERCH_TEASERS = [
           <span class="mrc-label is-bl">${esc(p.title || p.name)}</span>
           ${edition ? `<span class="mrc-label is-br">${esc(edition[1])}</span>` : ''}
           <div class="mrc-object">${objectFor(p)}</div>
+          ${p.gallery?.length ? '<div class="mrc-shot" data-merch-shot aria-hidden="true"><img alt="" decoding="async"></div>' : ''}
           <i class="mrc-floor" aria-hidden="true"></i>
           <i class="mrc-scan" aria-hidden="true"></i>
           <span class="mrc-tap" aria-hidden="true"><i></i><b data-merch-tap>Toca el disco</b></span>
@@ -146,6 +148,7 @@ const MERCH_TEASERS = [
         <h3 class="mrc-title">${esc(p.title || p.name)}</h3>
         ${p.subtitle ? `<p class="mrc-sub">${esc(p.subtitle)}</p>` : ''}
         ${p.description ? `<p class="mrc-desc">${esc(p.description)}</p>` : ''}
+        ${p.gallery?.length ? `<div class="mrc-gallery" role="group" aria-label="Fotos del producto"><button type="button" class="is-on" data-merch-view="" aria-pressed="true" aria-label="Ver en 3D"><img src="${esc(p.cover)}" alt="" decoding="async"><b>3D</b></button>${p.gallery.map((g, i) => `<button type="button" data-merch-view="${esc(g)}" aria-pressed="false" aria-label="Foto ${i + 1} de ${p.gallery.length}"><img src="${esc(g.replace(/\.webp$/, '-480.webp'))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
         ${p.specs?.length ? `<dl class="mrc-specs">${p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         ${sizesHtml(p, open)}
         <div class="mrc-checkout">
@@ -226,8 +229,24 @@ const MERCH_TEASERS = [
       toggle.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc})`, transformOrigin: 'top left' }, { transform: 'none', transformOrigin: 'top left' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     if (open && matchMedia('(max-width: 980px)').matches) setTimeout(() => panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), reduced ? 0 : 350);
-    if (!open) toggle.focus({ preventScroll: true });
+    if (!open) { toggle.focus({ preventScroll: true }); setView(''); }
   };
+  // Galería: cambia lo que se ve en la vitrina (3D o foto real)
+  const shot = feat?.querySelector('[data-merch-shot]');
+  const setView = (src) => {
+    if (!shot) return;
+    feat.querySelectorAll('[data-merch-view]').forEach((b) => {
+      const on = b.dataset.merchView === src;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (src) shot.querySelector('img').src = src;
+    feat.classList.toggle('is-photo', !!src);
+  };
+  feat?.addEventListener('click', (event) => {
+    const b = event.target.closest('[data-merch-view]');
+    if (b) setView(b.dataset.merchView);
+  });
   toggle?.addEventListener('click', () => setOpen(!feat.classList.contains('is-open')));
   toggle?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!feat.classList.contains('is-open')); }
