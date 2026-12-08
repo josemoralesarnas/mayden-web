@@ -212,6 +212,23 @@ const projectEntries = [
 const featuredIndex = projectEntries.findIndex((entry) => entry.title.toLocaleUpperCase('es') === 'PLEGARIA');
 if (featuredIndex > 0) projectEntries.unshift(...projectEntries.splice(featuredIndex, 1));
 let activeProject = 0;
+// Portadas ya descodificadas: se guardan las imágenes para que el navegador no las descarte y el
+// cambio de disco pinte la nueva portada en el primer fotograma (sin ver la anterior ni un hueco).
+const warmCovers = new Map();
+const warmCover = (src, priority = 'low') => {
+  if (!src) return Promise.resolve();
+  if (warmCovers.has(src)) return warmCovers.get(src).ready;
+  const image = new Image();
+  image.decoding = 'async';
+  image.fetchPriority = priority;
+  const ready = new Promise((resolve) => {
+    image.onload = () => (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(resolve);
+    image.onerror = resolve;
+  });
+  image.src = src;
+  warmCovers.set(src, { image, ready });
+  return ready;
+};
 const renderProject = (index, movement = 1, animateSides = true, animateDisc = true) => {
   if (!projectEntries.length || !projectTitle || !projectCover) return;
   const detailsWereOpen = projectHero?.classList.contains('project-details-open');
@@ -230,7 +247,11 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
     void backdropTitle.offsetWidth;
     backdropTitle.classList.add('is-changing');
   }
+  // Descodificación síncrona al cambiar: la portada nueva sale ya en el primer fotograma.
+  projectCover.decoding = 'sync';
   projectCover.src = project.image;
+  // Calienta ya las portadas vecinas para que el siguiente cambio también sea instantáneo.
+  [next, previous].forEach((entry) => { warmCover(entry.image, 'high'); warmCover(entry.thumb, 'high'); });
   projectCover.alt = `Portada de ${project.title}`;
   if (projectLink) { projectLink.href = project.href; projectLink.setAttribute('aria-label', `Abrir ${project.title} en Listen`); }
   const platformFallbacks = { spotify: 'https://open.spotify.com/artist/7JCg2Q1AMGxhojSumMC0LB', apple: 'https://music.apple.com/es/artist/mayden/6812343671', youtube: 'https://www.youtube.com/@mayden_wav' };
@@ -266,10 +287,32 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
     { disc: document.querySelector('.project-side--right'), image: document.querySelector('.project-side--right img'), project: next, label: 'Siguiente' }
   ].filter((side) => side.disc && side.image);
   const updateSideArtwork = () => sideDiscs.forEach(({ image, project: sideProject, label }) => {
+    image.decoding = 'sync';
     image.src = sideProject.thumb || sideProject.image;
     image.alt = `${label}: ${sideProject.title}`;
   });
+  // FLIP: antes de cambiar nada se mide dónde está cada disco, para que el nuevo central arranque
+  // justo donde estaba el lateral pulsado y el antiguo central se deslice desde el centro.
+  const flip = animateDisc && animateSides && projectLink && !detailsWereOpen ? (() => {
+    const center = projectLink.getBoundingClientRect();
+    const from = document.querySelector(movement < 0 ? '.project-side--left' : '.project-side--right');
+    const to = document.querySelector(movement < 0 ? '.project-side--right' : '.project-side--left');
+    if (!from || !to || !center.width) return null;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const cx = (r) => r.left + r.width / 2;
+    const cy = (r) => r.top + r.height / 2;
+    return {
+      x: cx(a) - cx(center), y: cy(a) - cy(center), s: Math.max(0.5, Math.min(1.2, a.height / center.height)),
+      ry: from.style.getPropertyValue('--disc-ry') || '0deg', rx: from.style.getPropertyValue('--disc-rx') || '9deg',
+      to, back: cx(center) - cx(b), enter: from
+    };
+  })() : null;
   sideDiscs.forEach(({ disc }) => {
+    disc.style.removeProperty('--slide-from');
+    disc.style.removeProperty('--slide-op');
+    if (flip && disc === flip.to) disc.style.setProperty('--slide-from', `${flip.back.toFixed(1)}px`);
+    if (flip && disc === flip.enter) { disc.style.setProperty('--slide-from', `${(movement < 0 ? -1 : 1) * 160}px`); disc.style.setProperty('--slide-op', '0'); }
     disc.classList.remove('is-exiting', 'is-entering', 'is-shifting');
     disc.dataset.direction = movement < 0 ? 'previous' : 'next';
   });
@@ -283,6 +326,13 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
   }
   if (projectLink && animateDisc) {
     projectLink.dataset.direction = movement < 0 ? 'previous' : 'next';
+    if (flip) {
+      projectLink.style.setProperty('--flip-x', `${flip.x.toFixed(1)}px`);
+      projectLink.style.setProperty('--flip-y', `${flip.y.toFixed(1)}px`);
+      projectLink.style.setProperty('--flip-s', flip.s.toFixed(3));
+      projectLink.style.setProperty('--flip-ry', flip.ry);
+      projectLink.style.setProperty('--flip-rx', flip.rx);
+    } else ['--flip-x', '--flip-y', '--flip-s', '--flip-ry', '--flip-rx'].forEach((name) => projectLink.style.removeProperty(name));
     projectLink.classList.remove('is-changing');
     void projectLink.offsetWidth;
     projectLink.classList.add('is-changing');
@@ -327,14 +377,10 @@ const preloadAllProjectArt = async () => {
   if (preloadTotal) preloadTotal.textContent = String(visible.length).padStart(2, '0');
   if (preloadCounter) preloadCounter.textContent = '00';
   const loadImage = (src, track = false) => new Promise((resolve) => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.fetchPriority = track ? 'high' : 'low';
     let finished = false;
     const finish = async () => {
       if (finished) return;
       finished = true;
-      if (image.decode) await image.decode().catch(() => {});
       if (track) {
         loadedCount += 1;
         const percent = Math.round((loadedCount / visible.length) * 100);
@@ -344,10 +390,7 @@ const preloadAllProjectArt = async () => {
       }
       resolve();
     };
-    image.onload = finish;
-    image.onerror = finish;
-    image.src = src;
-    if (image.complete) finish();
+    warmCover(src, track ? 'high' : 'low').then(finish);
   });
   await Promise.all(visible.map((src) => loadImage(src, true)));
   const idle = (fn) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 200));
