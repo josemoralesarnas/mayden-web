@@ -55,9 +55,30 @@
   });
 })();
 
-// Artistas: si la foto de Spotify no carga, se muestran las iniciales cromadas
-document.querySelectorAll('[data-studio-artists] .sa-photo img').forEach((img) => {
-  const miss = () => img.parentElement.classList.add('is-missing');
-  if (img.complete && !img.naturalWidth) miss();
-  img.addEventListener('error', miss);
-});
+// Artistas: tarjetas ID que se inclinan con el puntero (como el carnet de Identidad) y fallback de foto
+(() => {
+  const root = document.querySelector('[data-studio-artists]');
+  if (!root) return;
+  root.querySelectorAll('.sa-photo img').forEach((img) => {
+    const miss = () => img.parentElement.classList.add('is-missing');
+    if (img.complete && !img.naturalWidth) miss();
+    img.addEventListener('error', miss);
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
+  root.querySelectorAll('.sa-id').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const r = card.getBoundingClientRect();
+      const px = (event.clientX - r.left) / r.width - 0.5;
+      const py = (event.clientY - r.top) / r.height - 0.5;
+      card.classList.add('is-tracking');
+      card.style.setProperty('--ry', `${(px * 16).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${(-py * 12).toFixed(2)}deg`);
+      card.style.setProperty('--gx', (px * 2).toFixed(3));
+      card.style.setProperty('--gy', (py * 2).toFixed(3));
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tracking');
+      ['--rx', '--ry', '--gx', '--gy'].forEach((v) => card.style.removeProperty(v));
+    });
+  });
+})();
