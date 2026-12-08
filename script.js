@@ -305,13 +305,19 @@ const renderProject = (index, movement = 1, animateSides = true, animateDisc = t
     return {
       x: cx(a) - cx(center), y: cy(a) - cy(center), s: Math.max(0.5, Math.min(1.2, a.height / center.height)),
       ry: from.style.getPropertyValue('--disc-ry') || '0deg', rx: from.style.getPropertyValue('--disc-rx') || '9deg',
-      to, back: cx(center) - cx(b), enter: from
+      to, back: cx(center) - cx(b), backY: cy(center) - cy(b), backS: Math.max(0.6, Math.min(2, center.height / b.height)), enter: from
     };
   })() : null;
   sideDiscs.forEach(({ disc }) => {
     disc.style.removeProperty('--slide-from');
     disc.style.removeProperty('--slide-op');
-    if (flip && disc === flip.to) disc.style.setProperty('--slide-from', `${flip.back.toFixed(1)}px`);
+    disc.style.removeProperty('--slide-from-y');
+    disc.style.removeProperty('--slide-scale');
+    if (flip && disc === flip.to) {
+      disc.style.setProperty('--slide-from', `${flip.back.toFixed(1)}px`);
+      disc.style.setProperty('--slide-from-y', `${flip.backY.toFixed(1)}px`);
+      disc.style.setProperty('--slide-scale', flip.backS.toFixed(3));
+    }
     if (flip && disc === flip.enter) { disc.style.setProperty('--slide-from', `${(movement < 0 ? -1 : 1) * 160}px`); disc.style.setProperty('--slide-op', '0'); }
     disc.classList.remove('is-exiting', 'is-entering', 'is-shifting');
     disc.dataset.direction = movement < 0 ? 'previous' : 'next';
