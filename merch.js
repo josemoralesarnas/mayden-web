@@ -34,14 +34,14 @@ const MERCH_PRODUCTS = [
     link: 'https://buy.stripe.com/fZu4gAdRG6mT1Dyf6R2Ji02',
   },
 ];
-// Camiseta YōKAI: falta precio, tallas y enlace de Stripe (se rellenan cuando Mayden los pase)
+// Camiseta YōKAI (10 €): faltan tallas, stock y enlace de Stripe (se rellenan cuando Mayden los pase)
 MERCH_PRODUCTS.push({
   id: 'tee-yokai',
   name: 'Camiseta YōKAI',
   title: 'YōKAI Tee',
   subtitle: 'Camiseta negra · Portada del álbum',
   description: 'Camiseta negra con la portada de YōKAI en grande en el centro del pecho, con MAD MAYDEN y YōKAI en rojo.',
-  price: null,
+  price: 10,
   shipping: 5,
   specs: [['Color', 'Negro'], ['Estampado', 'Portada YōKAI · rojo'], ['Disponibilidad', 'Muy pronto'], ['Envío', 'Correos · España']],
   images: ['assets/merch/camiseta-yokai.webp'],
